@@ -723,6 +723,29 @@ button, a.btn, a.quickcell {
 .ex-head-right .link-btn { white-space: nowrap; padding: 6px 2px; }
 .vi-actions .wa-btn { white-space: nowrap; font-size: 14px; padding-left: 8px; padding-right: 8px; }
 
+.ob-dots { display: flex; justify-content: center; gap: 8px; margin-bottom: 22px; }
+.ob-dots span { width: 8px; height: 8px; border-radius: 4px; background: rgba(255,255,255,0.3); transition: all .25s; }
+.ob-dots span.on { background: white; width: 22px; }
+.onboarding-field select { border: none; }
+.onboarding-field .chip-wrap { margin-top: 6px; }
+.ob-chips .chip { background: rgba(255,255,255,0.16); color: white; }
+.ob-chips .chip.active { background: white; color: var(--primary); font-weight: 700; }
+.ob-avatar { width: 124px; height: 124px; border-radius: 50%; margin: 0 auto 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; background: rgba(255,255,255,0.12); border: 2px dashed rgba(255,255,255,0.5); color: white; font-size: 13px; overflow: hidden; padding: 0; }
+.ob-avatar.filled { border: 3px solid white; }
+.ob-avatar .avatar { border: none; }
+.ob-ask { font-family: 'Fredoka', -apple-system, sans-serif; font-size: 22px; font-weight: 600; text-align: center; margin: 4px 0 6px; }
+.ob-ask-sub { text-align: center; color: rgba(255,255,255,0.82); font-size: 13px; line-height: 1.45; margin: 0 0 20px; }
+.btn.ob-secondary { background: rgba(255,255,255,0.16); color: white; margin-top: 10px; }
+
+.bm-ico { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; display: block; }
+.bm-btn { color: white; filter: none; display: grid; place-items: center; background: rgba(0,0,0,0.38); }
+.bm-btn .bm-ico { width: 17px; height: 17px; }
+.bm-btn.on { background: var(--primary); }
+.bm-btn.on .bm-ico, .bm-inline.on .bm-ico, .glass-btn.on .bm-ico { fill: currentColor; }
+.bm-inline { filter: none; opacity: 1; color: #b8b8c4; display: grid; place-items: center; width: 38px; height: 38px; flex-shrink: 0; }
+.bm-inline.on { color: var(--primary); }
+.chip .bm-ico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; margin-right: 4px; }
+
 .nav .nav-plus {
   flex: 0 0 68px;
   padding: 0 0 6px;
@@ -1831,19 +1854,78 @@ html.no-splash #splash {
 
   <div class="onboarding-inner">
 
-    <div class="onboarding-badge">✂️</div>
-    <h1 class="onboarding-title">Let's set up<br>your shop</h1>
-    <p class="onboarding-sub">Takes less than a minute</p>
+    <div class="ob-dots"><span class="on"></span><span></span><span></span></div>
 
-    <button class="cover-glass" id="onboardCover" onclick="onboardCoverInput.click()"></button>
-    <input id="onboardCoverInput" type="file" accept="image/*" style="display:none" onchange="handleCoverPhotoSelect(event)">
+    <div id="obStep1" class="ob-step">
 
-    <div class="form onboarding-field">
-      <label>SHOP NAME</label>
-      <input id="onboardShopName" placeholder="e.g. SARARA Tailoring">
+      <div class="onboarding-badge">✂️</div>
+      <h1 class="onboarding-title">Let's set up<br>your shop</h1>
+      <p class="onboarding-sub">Takes less than a minute</p>
+
+      <div class="form onboarding-field">
+
+        <label>SHOP NAME</label>
+        <input id="onboardShopName" placeholder="e.g. SARARA Tailoring">
+
+        <label>WHAT DO YOU DO?</label>
+        <select id="onboardCraft" onchange="renderOnboardSpecialties()">
+          <option value="Tailor">Tailor</option>
+          <option value="Leather maker">Leather maker</option>
+          <option value="Boutique">Boutique</option>
+          <option value="Fabric store">Fabric store</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <label>WHAT DO YOU MAKE OR SELL? (PICK ANY)</label>
+        <div id="onboardSpecialties" class="chip-wrap ob-chips"></div>
+
+      </div>
+
+      <button id="obNext1" class="btn onboarding-cta" onclick="onboardNext(2)">Next →</button>
+
     </div>
 
-    <button class="btn onboarding-cta" onclick="saveOnboarding()">Get Started →</button>
+    <div id="obStep2" class="ob-step" style="display:none">
+
+      <h1 class="onboarding-title">Where are<br>you?</h1>
+      <p class="onboarding-sub">So customers can find you</p>
+
+      <div class="form onboarding-field">
+
+        <label>REGION</label>
+        <select id="onboardRegion">
+          <option value="">Choose region</option>
+        </select>
+
+        <label>AREA (OPTIONAL)</label>
+        <input id="onboardArea" placeholder="e.g. Kihonda">
+
+        <label>WHATSAPP NUMBER</label>
+        <input id="onboardWhatsapp" inputmode="tel" placeholder="0712 345 678">
+
+      </div>
+
+      <button id="obNext2" class="btn onboarding-cta" onclick="onboardNext(3)">Next →</button>
+      <button class="onboarding-skip" onclick="obGo(1)">‹ Back</button>
+
+    </div>
+
+    <div id="obStep3" class="ob-step" style="display:none">
+
+      <h1 class="onboarding-title">Almost<br>done!</h1>
+      <p class="onboarding-sub">Add a profile picture</p>
+
+      <button class="ob-avatar" id="onboardAvatar" onclick="onboardAvatarInput.click()"></button>
+      <input id="onboardAvatarInput" type="file" accept="image/*" style="display:none" onchange="handleOnboardAvatar(event)">
+
+      <p class="ob-ask">Show your shop to customers?</p>
+      <p class="ob-ask-sub">They can find you and message you on WhatsApp. Your WhatsApp number will be visible. You can change this any time in Profile.</p>
+
+      <button id="obYes" class="btn onboarding-cta" style="margin-top:0" onclick="finishOnboarding(true)">Yes, show me to customers</button>
+      <button id="obNo" class="btn ob-secondary" onclick="finishOnboarding(false)">Not now</button>
+      <button class="onboarding-skip" onclick="obGo(2)">‹ Back</button>
+
+    </div>
 
   </div>
 
@@ -2872,6 +2954,24 @@ const SW = {
   "Kitenge": "Vitenge",
   "Suiting": "Vitambaa vya suti",
   "Custom orders": "Oda maalum",
+  "Next →": "Endelea →",
+  "WHAT DO YOU DO?": "UNAFANYA NINI?",
+  "WHAT DO YOU MAKE OR SELL? (PICK ANY)": "UNATENGENEZA AU KUUZA NINI? (CHAGUA YOYOTE)",
+  "Where are": "Uko",
+  "you?": "wapi?",
+  "So customers can find you": "Ili wateja wakupate",
+  "Almost": "Karibu",
+  "done!": "tumemaliza!",
+  "Add a profile picture": "Weka picha ya wasifu",
+  "Add picture": "Weka picha",
+  "Show your shop to customers?": "Onyesha duka lako kwa wateja?",
+  "They can find you and message you on WhatsApp. Your WhatsApp number will be visible. You can change this any time in Profile.": "Wataweza kukupata na kukutumia ujumbe WhatsApp. Namba yako ya WhatsApp itaonekana. Unaweza kubadilisha hili wakati wowote kwenye Wasifu.",
+  "Yes, show me to customers": "Ndiyo, nionyeshe kwa wateja",
+  "Not now": "Si sasa",
+  "Please enter your shop name.": "Tafadhali weka jina la duka.",
+  "To show your shop to customers, add your region and WhatsApp number.": "Ili kuonyesha duka lako kwa wateja, weka mkoa na namba ya WhatsApp.",
+  "You're in the directory": "Uko kwenye orodha",
+  "You're all set. You can show your shop to customers any time in Profile.": "Umemaliza. Unaweza kuonyesha duka lako kwa wateja wakati wowote kwenye Wasifu.",
 };
 const INSTALL_IOS_SW = "\n      <p><b>Weka kwenye iPhone</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Safari</b><br>\n        2. Gusa kitufe cha <b>Shiriki</b> (mraba wenye mshale)<br>\n        3. Gusa <b>Ongeza kwenye Skrini ya Nyumbani</b><br>\n        4. Gusa <b>Ongeza</b>\n      </p>\n      <p class=\"muted\" style=\"margin-top:10px\">Umeufungua kupitia WhatsApp au Instagram? Gusa kitufe cha ⋯ au dira kisha chagua <b>Fungua kwenye Safari</b> kwanza.</p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
 const INSTALL_ANDROID_SW = "\n      <p><b>Weka kwenye Android</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Chrome</b><br>\n        2. Gusa menyu ya <b>⋮</b> (juu kulia)<br>\n        3. Gusa <b>Sakinisha app</b> au <b>Ongeza kwenye skrini ya mwanzo</b>\n      </p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
@@ -4257,6 +4357,8 @@ async function saveNotesFromModal() {
 
 function show(screen) {
 
+  if (screen === "onboarding" && !document.querySelector("#onboarding.active")) resetOnboarding();
+
   const screensBeforeLogin = ["loading", "auth", "welcome", "explore", "makerProfile"];
   if (!dbReady && !screensBeforeLogin.includes(screen)) return;
 
@@ -4308,22 +4410,6 @@ function show(screen) {
 /* -----------------------------
    SETTINGS
 ----------------------------- */
-
-async function saveOnboarding() {
-
-  const name = onboardShopName.value.trim() || "Nyuzi House";
-  const uid = currentSession.user.id;
-
-  database.shop.name = name;
-  database.meta.onboarded = true;
-
-  await saveDatabase();
-  await enqueue({ kind: "upsert", table: "shops", isInsert: false, rowId: uid, payload: { name, onboarded: true } });
-
-  applyShopBranding();
-  show("home");
-
-}
 
 async function saveSettings() {
 
@@ -5439,6 +5525,7 @@ const SPECIALTIES = {
   "Other": ["Custom orders", "Repairs", "Accessories"],
 };
 const FEED_CHIPS = ["Suits", "Shirts", "Trousers", "Traditional wear", "Alterations"];
+const BOOKMARK_SVG = '<svg class="bm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.5a1 1 0 0 1 1-1z"/></svg>';
 
 let exploreMode = "maker";
 let exploreData = [];          // published profiles
@@ -5524,7 +5611,10 @@ function dbPostToLocal(row) {
 
 function fillRegionSelects() {
 
-  profRegion.insertAdjacentHTML("beforeend", TZ_REGIONS.map(r => `<option value="${r}">${r}</option>`).join(""));
+  const options = TZ_REGIONS.map(r => `<option value="${r}">${r}</option>`).join("");
+
+  profRegion.insertAdjacentHTML("beforeend", options);
+  onboardRegion.insertAdjacentHTML("beforeend", options);
 
 }
 
@@ -5847,7 +5937,7 @@ function profileMatches(p) {
 function chipLabel(value) {
 
   if (value === "") return t("All");
-  if (value === "__saved") return "🔖 " + t("Saved");
+  if (value === "__saved") return t("Saved");
 
   return t(value);
 
@@ -5859,7 +5949,7 @@ function renderChips() {
   const extra = exploreChip && !base.includes(exploreChip) ? [exploreChip] : [];
 
   exploreChips.innerHTML = [...base, ...extra].map(value => `
-    <button class="chip ${value === exploreChip ? "active" : ""}" data-v="${escapeAttr(value)}" onclick="setChip(this.dataset.v)">${escapeHtml(chipLabel(value))}</button>
+    <button class="chip ${value === exploreChip ? "active" : ""}" data-v="${escapeAttr(value)}" onclick="setChip(this.dataset.v)">${value === "__saved" ? BOOKMARK_SVG + escapeHtml(t("Saved")) : escapeHtml(chipLabel(value))}</button>
   `).join("") + `<button class="chip" onclick="openMoreFilters()">${t("More")} ⌄</button>`;
 
 }
@@ -5960,7 +6050,7 @@ function renderExplore() {
           <div class="muted">📍 ${escapeHtml(placeText(p))}</div>
           <div class="maker-bio">${escapeHtml(specialtiesLine(p))}</div>
         </div>
-        <button class="bm-inline ${isSaved(p.shopId) ? "on" : ""}" onclick="toggleSaved('${p.shopId}', event)">🔖</button>
+        <button class="bm-inline ${isSaved(p.shopId) ? "on" : ""}" onclick="toggleSaved('${p.shopId}', event)">${BOOKMARK_SVG}</button>
       </div>
     `).join("");
 
@@ -5986,7 +6076,7 @@ function renderExplore() {
       <div class="post-media">
         ${postImage(item.post)}
         <span class="loc-pill">📍 ${escapeHtml(item.profile.area || item.profile.region)}</span>
-        <button class="bm-btn ${isSaved(item.profile.shopId) ? "on" : ""}" onclick="toggleSaved('${item.profile.shopId}', event)">🔖</button>
+        <button class="bm-btn ${isSaved(item.profile.shopId) ? "on" : ""}" onclick="toggleSaved('${item.profile.shopId}', event)">${BOOKMARK_SVG}</button>
         ${item.post.type === "video" ? `<span class="play-badge">▶</span>` : ""}
         <div class="post-over">
           ${avatarHtml(item.profile, 34)}
@@ -6067,7 +6157,7 @@ function renderMakerProfile(p, posts) {
       <button class="glass-btn glass-back" aria-label="Back" onclick="closeMakerProfile()">‹</button>
       <div class="mp-cover-right">
         ${preview ? "" : `<button class="glass-btn" aria-label="Share" onclick="shareMaker()">⤴</button>`}
-        ${preview ? "" : `<button class="glass-btn ${isSaved(p.shopId) ? "on" : ""}" aria-label="Save" onclick="toggleSaved('${p.shopId}', event)">🔖</button>`}
+        ${preview ? "" : `<button class="glass-btn ${isSaved(p.shopId) ? "on" : ""}" aria-label="Save" onclick="toggleSaved('${p.shopId}', event)">${BOOKMARK_SVG}</button>`}
       </div>
       ${cover ? "" : `<div class="mp-cover-icon">${CRAFT_ICONS[p.craft] || "✨"}</div>`}
     </div>
@@ -6783,6 +6873,156 @@ function updateHomeProfileStatus() {
   homeProfileStatus.textContent = p && p.published
     ? t("Visible to customers")
     : p ? t("Hidden — only you can see it") : t("Let customers find you");
+
+}
+
+
+/* -----------------------------
+   SETUP (first run): shop and public profile in one go
+----------------------------- */
+
+let obStep = 1;
+let onboardSpecs = [];
+let onboardAvatarPath = null;
+
+function obGo(step) {
+
+  obStep = step;
+
+  [1, 2, 3].forEach(n => {
+    document.getElementById("obStep" + n).style.display = n === step ? "" : "none";
+  });
+
+  document.querySelectorAll(".ob-dots span").forEach((dot, i) => dot.classList.toggle("on", i < step));
+
+  document.getElementById("onboarding").scrollTop = 0;
+
+}
+
+function resetOnboarding() {
+
+  onboardShopName.value = "";
+  onboardCraft.value = "Tailor";
+  onboardRegion.value = "";
+  onboardArea.value = "";
+  onboardWhatsapp.value = phoneFromLogin();
+
+  onboardSpecs = [];
+  onboardAvatarPath = null;
+
+  renderOnboardSpecialties();
+  renderOnboardAvatar();
+
+  obGo(1);
+
+}
+
+function renderOnboardSpecialties() {
+
+  const options = SPECIALTIES[onboardCraft.value] || [];
+
+  onboardSpecs = onboardSpecs.filter(s => options.includes(s));
+
+  onboardSpecialties.innerHTML = options.map(s => `
+    <button type="button" class="chip ${onboardSpecs.includes(s) ? "active" : ""}" data-v="${escapeAttr(s)}" onclick="toggleOnboardSpecialty(this.dataset.v)">${escapeHtml(t(s))}</button>
+  `).join("");
+
+}
+
+function toggleOnboardSpecialty(value) {
+
+  onboardSpecs = onboardSpecs.includes(value)
+    ? onboardSpecs.filter(s => s !== value)
+    : [...onboardSpecs, value];
+
+  renderOnboardSpecialties();
+
+}
+
+function renderOnboardAvatar() {
+
+  onboardAvatar.classList.toggle("filled", !!onboardAvatarPath);
+
+  onboardAvatar.innerHTML = onboardAvatarPath
+    ? avatarHtml({ avatar: onboardAvatarPath, shopName: onboardShopName.value }, 116)
+    : `<span style="font-size:26px">📷</span><span>${t("Add picture")}</span>`;
+
+}
+
+function onboardNext(step) {
+
+  if (step === 2 && !onboardShopName.value.trim()) {
+    showAlert(t("Please enter your shop name."));
+    return;
+  }
+
+  if (step === 3) renderOnboardAvatar();
+
+  obGo(step);
+
+}
+
+function handleOnboardAvatar(event) {
+
+  const file = event.target.files[0];
+  event.target.value = "";
+
+  if (!file) return;
+
+  readAndCropSquare(file, 320, 0.75, async dataUrl => {
+
+    try {
+
+      onboardAvatarPath = await uploadPhoto(dataUrl, "avatar");
+      renderOnboardAvatar();
+
+    } catch (err) {
+
+      showAlert(t("Uploads need an internet connection. Connect and try again."));
+
+    }
+
+  });
+
+}
+
+async function finishOnboarding(showToCustomers) {
+
+  const uid = currentSession.user.id;
+  const name = onboardShopName.value.trim() || "Nyuzi House";
+
+  const profile = {
+    shopId: uid,
+    shopName: name,
+    craft: onboardCraft.value,
+    region: onboardRegion.value,
+    area: onboardArea.value.trim(),
+    whatsapp: onboardWhatsapp.value.trim(),
+    bio: "",
+    avatar: onboardAvatarPath,
+    specialties: onboardSpecs.slice(),
+    published: showToCustomers,
+  };
+
+  if (showToCustomers && !(profile.region && waNumber(profile.whatsapp).length >= 11)) {
+    showAlert(t("To show your shop to customers, add your region and WhatsApp number."));
+    obGo(2);
+    return;
+  }
+
+  database.shop.name = name;
+  database.meta.onboarded = true;
+
+  await saveDatabase();
+  await enqueue({ kind: "upsert", table: "shops", isInsert: false, rowId: uid, payload: { name, onboarded: true } });
+  await persistProfile(profile);
+
+  applyShopBranding();
+  show("home");
+
+  showToast(showToCustomers
+    ? t("You're in the directory")
+    : t("You're all set. You can show your shop to customers any time in Profile."));
 
 }
 
