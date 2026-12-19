@@ -835,6 +835,9 @@ img.fade.ready { opacity: 1; }
 .feed2 { display: flex; gap: 10px; align-items: flex-start; }
 .feed-col { flex: 1; min-width: 0; }
 
+img.fade.broken { visibility: hidden; }
+.feed-sentinel { height: 2px; }
+
 .nav .nav-plus {
   flex: 0 0 68px;
   padding: 0 0 6px;
@@ -3537,6 +3540,7 @@ function createLocalSupabaseClient(url, anonKey) {
               apikey: anonKey,
               Authorization: authHeader(),
               "Content-Type": (opts && opts.contentType) || "application/octet-stream",
+              "cache-control": "max-age=31536000",
             };
             if (opts && opts.upsert) headers["x-upsert"] = "true";
 
@@ -3674,6 +3678,8 @@ async function submitAuth() {
     }
 
     currentSession = data.session;
+
+    loadExplore({ quiet: true }).catch(() => {});
 
     await loadDatabase();
 
@@ -3975,6 +3981,19 @@ async function runQueuedOp(op) {
 
   } catch (err) {
 
+    const message = (err && err.message) || "";
+
+    // sizes and small copies are nice to have: without those columns, send the post without them
+    if (op.kind === "upsert" && op.table === "posts" && op.payload && /thumb_path|width|height/.test(message) && /column|schema cache/i.test(message)) {
+
+      ["thumb_path", "width", "height"].forEach(key => { delete op.payload[key]; });
+
+      return Object.keys(op.payload).length ? runQueuedOp(op) : { ok: true };
+
+    }
+
+    if (op.optional) return { ok: true };
+
     const isServerError = !!(err && (err.code || err.details || err.hint));
 
     return { ok: false, isServerError };
@@ -4242,6 +4261,10 @@ async function loadDatabase() {
 
   try {
 
+    // these start now, so they are not waiting in line behind the rest
+    const profilePromise = Promise.resolve(sb.from("public_profiles").select("*").eq("shop_id", uid));
+    const postsPromise = Promise.resolve(sb.from("posts").select("*").eq("shop_id", uid).order("created_at", { ascending: false }));
+
     const [shopRes, custRes, orderRes, expenseRes, incomeRes] = await Promise.all([
       sb.from("shops").select("*").eq("id", uid).single(),
       sb.from("customers").select("*").eq("shop_id", uid).order("created_at", { ascending: false }),
@@ -4269,14 +4292,14 @@ async function loadDatabase() {
 
     // The public profile is optional and never allowed to break loading
     try {
-      const profileRes = await sb.from("public_profiles").select("*").eq("shop_id", uid);
+      const profileRes = await profilePromise;
       if (!profileRes.error && Array.isArray(profileRes.data)) {
         database.publicProfile = profileRes.data[0] ? dbProfileToLocal(profileRes.data[0]) : null;
       }
     } catch (e) {}
 
     try {
-      const postsRes = await sb.from("posts").select("*").eq("shop_id", uid).order("created_at", { ascending: false });
+      const postsRes = await postsPromise;
       if (!postsRes.error && Array.isArray(postsRes.data)) {
         database.myPosts = postsRes.data.map(dbPostToLocal);
       }
@@ -5709,6 +5732,7 @@ const SPECIALTIES = {
 const FEED_CHIPS = ["Tailor", "Photographer", "Graphic designer", "Chef / Caterer", "Leather maker", "Makeup artist", "Hair stylist / Barber"];
 const SOUND_KEY = "nyuzi_sound";
 const MAX_TAGS = 8;
+const FEED_PAGE = 12;
 const BOOKMARK_SVG = '<svg class="bm-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h12a1 1 0 0 1 1 1V21l-7-4.6L5 21V4.5a1 1 0 0 1 1-1z"/></svg>';
 
 let exploreMode = "maker";
@@ -5720,7 +5744,7 @@ let exploreFromCache = false;
 let exploreView = "photos";    // photos | makers
 let exploreRegionValue = "";
 let exploreChip = "";          // "" = all, "__saved", or a specialty / craft
-let feedLimit = 30;
+let feedLimit = 12;
 let lastFeedItems = [];
 let makerBackTarget = "explore";
 let shownProfile = null;
@@ -5836,6 +5860,9 @@ async function startMakerFlow() {
   if (data.session) {
 
     currentSession = data.session;
+
+    loadExplore({ quiet: true }).catch(() => {});
+
     await loadDatabase();
 
   } else {
@@ -6052,7 +6079,7 @@ async function loadExplore() {
 
   exploreState = "loading";
   exploreFromCache = false;
-  feedLimit = 30;
+  feedLimit = FEED_PAGE;
   renderExplore();
 
   const [profileRes, postRes] = await Promise.all([
@@ -6141,7 +6168,7 @@ function renderChips() {
 function setChip(value) {
 
   exploreChip = value;
-  feedLimit = 30;
+  feedLimit = FEED_PAGE;
   renderExplore();
 
 }
@@ -6177,7 +6204,7 @@ function setRegion(value) {
 
   exploreRegionValue = value;
   closeModal();
-  feedLimit = 30;
+  feedLimit = FEED_PAGE;
   renderExplore();
 
 }
@@ -6185,14 +6212,14 @@ function setRegion(value) {
 function setExploreView(view) {
 
   exploreView = view;
-  feedLimit = 30;
+  feedLimit = FEED_PAGE;
   renderExplore();
 
 }
 
 function showMorePhotos() {
 
-  feedLimit += 30;
+  feedLimit += FEED_PAGE;
   renderExplore();
 
 }
@@ -6645,12 +6672,12 @@ function inspectVideo(file) {
         let poster = null;
 
         try {
-          const scale = Math.min(1, 640 / (video.videoWidth || 640));
+          const scale = Math.min(1, 520 / (video.videoWidth || 520));
           const canvas = document.createElement("canvas");
           canvas.width = (video.videoWidth || 640) * scale;
           canvas.height = (video.videoHeight || 360) * scale;
           canvas.getContext("2d").drawImage(video, 0, 0, canvas.width, canvas.height);
-          poster = canvas.toDataURL("image/jpeg", 0.7);
+          poster = canvas.toDataURL("image/jpeg", 0.62);
         } catch (e) {}
 
         finish({ ok: true, duration, poster });
@@ -7131,7 +7158,7 @@ function feedImageUrls(from, to) {
   return exploreOrder.slice(from, to)
     .map(id => byId.get(id))
     .filter(Boolean)
-    .map(post => post.type === "video" ? post.poster : post.path)
+    .map(post => post.type === "video" ? post.poster : (post.thumb || post.path))
     .filter(Boolean)
     .map(path => publicPhotoUrl(path));
 
@@ -7154,18 +7181,7 @@ function preloadImages(urls, maxMs) {
 // While you look at the first cards, the next ones are fetched, so scrolling never shows blanks
 let prefetchTimer = null;
 
-function prefetchRest() {
-
-  clearTimeout(prefetchTimer);
-
-  prefetchTimer = setTimeout(async () => {
-    const urls = feedImageUrls(10, 30);
-    for (let i = 0; i < urls.length; i += 3) {
-      await preloadImages(urls.slice(i, i + 3), 4000);
-    }
-  }, 500);
-
-}
+function prefetchRest() {}
 
 function captureCardRects() {
 
@@ -7224,6 +7240,53 @@ function flipCards(oldRects) {
 }
 
 let lastFeedWidth = 0;
+let feedState = null;
+
+// more cards are added underneath as you scroll, without redrawing the ones you can see
+function appendFeedMore() {
+
+  if (!feedState || exploreView !== "photos") return;
+
+  const next = lastFeedItems.slice(feedState.shown, feedState.shown + FEED_PAGE);
+  const cols = exploreList.querySelectorAll(".feed-col");
+
+  if (!next.length || cols.length !== 2) return;
+
+  const html = [[], []];
+
+  next.forEach((item, k) => {
+    const i = feedState.shown + k;
+    const c = feedState.heights[0] <= feedState.heights[1] ? 0 : 1;
+    html[c].push(cardHtml(item, i));
+    feedState.heights[c] += feedState.colWidth / aspectOf(item.post) + (item.post.caption ? 76 : 44) + 12;
+  });
+
+  cols[0].insertAdjacentHTML("beforeend", html[0].join(""));
+  cols[1].insertAdjacentHTML("beforeend", html[1].join(""));
+
+  feedState.shown += next.length;
+  feedLimit = feedState.shown;
+
+  markReadyImages(exploreList);
+  observeFeedSentinel();
+
+}
+
+const feedMoreObserver = new IntersectionObserver(entries => {
+
+  if (entries.some(entry => entry.isIntersecting)) appendFeedMore();
+
+}, { rootMargin: "700px 0px" });
+
+function observeFeedSentinel() {
+
+  feedMoreObserver.disconnect();
+
+  const sentinel = document.getElementById("feedSentinel");
+
+  if (sentinel && feedState && feedState.shown < lastFeedItems.length) feedMoreObserver.observe(sentinel);
+
+}
 
 // Cards are dealt out left, right, left, right (always to the shorter column), so the
 // top of BOTH columns holds the first cards, and those are the ones loaded first.
@@ -7248,6 +7311,8 @@ function feedColumnsHtml(items) {
 
   });
 
+  feedState = { heights: heights.slice(), colWidth, shown: items.length };
+
   return `<div class="feed2"><div class="feed-col">${cols[0].join("")}</div><div class="feed-col">${cols[1].join("")}</div></div>`;
 
 }
@@ -7255,6 +7320,40 @@ function feedColumnsHtml(items) {
 window.addEventListener("resize", () => {
 
   if (exploreActive() && exploreView === "photos" && Math.abs(exploreList.clientWidth - lastFeedWidth) > 4) renderExplore();
+
+});
+
+let touching = false;
+let tapIntent = null;
+
+document.addEventListener("pointerdown", () => { touching = true; }, { passive: true });
+document.addEventListener("pointerup", () => { touching = false; }, { passive: true });
+document.addEventListener("pointercancel", () => { touching = false; }, { passive: true });
+
+exploreList.addEventListener("pointerdown", event => {
+
+  const card = event.target.closest(".post-card[data-post]");
+
+  tapIntent = card ? { id: card.dataset.post, x: event.clientX, y: event.clientY, t: Date.now(), el: card } : null;
+
+}, { passive: true });
+
+exploreList.addEventListener("click", event => {
+
+  if (event.target.closest("button, a")) return;
+
+  let card = event.target.closest(".post-card[data-post]");
+  let id = card ? card.dataset.post : null;
+
+  // if the cards were redrawn between touching and lifting, the card that was touched wins
+  if (tapIntent && Date.now() - tapIntent.t < 1200 && Math.hypot(event.clientX - tapIntent.x, event.clientY - tapIntent.y) < 28) {
+    id = tapIntent.id;
+    if (tapIntent.el.isConnected) card = tapIntent.el;
+  }
+
+  tapIntent = null;
+
+  if (id) openPostFeed(id, card);
 
 });
 
@@ -7523,6 +7622,7 @@ function dbPostToLocal(row) {
     createdAt: row.created_at,
     w: row.width || 0,
     h: row.height || 0,
+    thumb: row.thumb_path || null,
   };
 
 }
@@ -7535,13 +7635,185 @@ function aspectOf(post) {
 
 }
 
-function postImage(post, eager) {
+// Cards show the small copy of a picture (the full one is for the opened post).
+// The first few load straight away; the rest are loaded by the loader below, nearest first.
+function postImage(post, eager, full) {
 
-  const src = post.type === "video" ? post.poster : post.path;
+  const src = post.type === "video" ? post.poster : (full ? post.path : (post.thumb || post.path));
 
   if (!src) return `<div class="video-ph"></div>`;
 
-  return `<img class="fade" alt="" loading="${eager ? "eager" : "lazy"}" decoding="${eager ? "sync" : "async"}" onload="this.classList.add('ready')" src="${escapeAttr(publicPhotoUrl(src))}">`;
+  const url = escapeAttr(publicPhotoUrl(src));
+
+  return eager
+    ? `<img class="fade" alt="" decoding="async" fetchpriority="high" onload="this.classList.add('ready')" onerror="imageFailed(this)" data-src="${url}" src="${url}">`
+    : `<img class="fade lz" alt="" decoding="async" onload="this.classList.add('ready')" onerror="imageFailed(this)" data-src="${url}">`;
+
+}
+
+// On a slow connection, fewer downloads at once means each finishes sooner, so pictures arrive one by one
+function imageParallel() {
+
+  const c = navigator.connection;
+
+  if (!c) return 3;
+  if (c.saveData) return 2;
+  if (c.downlink && c.downlink >= 6) return 5;
+  if (c.downlink && c.downlink >= 2.5) return 3;
+
+  return 2;
+
+}
+
+let imgQueue = [];
+let imgActive = 0;
+
+function pumpImages() {
+
+  while (imgActive < imageParallel() && imgQueue.length) {
+
+    // whatever is closest to the screen goes first
+    let best = 0;
+    let bestDistance = Infinity;
+
+    imgQueue.forEach((img, i) => {
+      if (!img.isConnected) return;
+      const r = img.getBoundingClientRect();
+      const distance = r.top < 0 ? Math.abs(r.bottom) * 1.6 : r.top;
+      if (distance < bestDistance) { bestDistance = distance; best = i; }
+    });
+
+    const img = imgQueue.splice(best, 1)[0];
+
+    if (!img.isConnected || img.getAttribute("src")) continue;
+
+    imgActive++;
+
+    const done = () => { imgActive = Math.max(0, imgActive - 1); pumpImages(); };
+
+    img.addEventListener("load", done, { once: true });
+    img.addEventListener("error", done, { once: true });
+
+    img.src = img.dataset.src;
+
+  }
+
+}
+
+function onLazyImage(entries, observer) {
+
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    observer.unobserve(entry.target);
+    if (!entry.target.getAttribute("src") && entry.target.dataset.src) { imgQueue.push(entry.target); pumpImages(); }
+  });
+
+}
+
+// pictures start loading well before they reach the screen
+const lazyPage = new IntersectionObserver(onLazyImage, { rootMargin: "2400px 0px" });
+const lazyViewer = new IntersectionObserver(onLazyImage, { root: viewerScroll, rootMargin: "2400px 0px" });
+
+new MutationObserver(mutations => {
+
+  mutations.forEach(mutation => mutation.addedNodes.forEach(node => {
+    if (node.nodeType !== 1) return;
+    const list = node.matches && node.matches("img.lz") ? [node] : [...node.querySelectorAll("img.lz")];
+    list.forEach(img => (img.closest("#viewer") ? lazyViewer : lazyPage).observe(img));
+  }));
+
+}).observe(document.body, { childList: true, subtree: true });
+
+// A picture that fails is tried again; it never leaves a blank hole
+function imageFailed(img) {
+
+  const tries = Number(img.dataset.tries || 0);
+
+  if (tries >= 2) { img.classList.add("ready", "broken"); return; }
+
+  img.dataset.tries = tries + 1;
+
+  setTimeout(() => {
+    if (img.isConnected) img.src = img.dataset.src + (img.dataset.src.includes("?") ? "&" : "?") + "r=" + Date.now();
+  }, 900 * (tries + 1));
+
+}
+
+function makeThumb(dataUrl, maxWidth, quality) {
+
+  return new Promise(resolve => {
+
+    const img = new Image();
+
+    img.onload = () => {
+      try {
+        const scale = Math.min(1, maxWidth / img.naturalWidth);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.naturalWidth * scale);
+        canvas.height = Math.round(img.naturalHeight * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      } catch (e) { resolve(null); }
+    };
+
+    img.onerror = () => resolve(null);
+    img.src = dataUrl;
+
+  });
+
+}
+
+// Older posts get their small copy made quietly, a few at a time, from the maker's own phone
+let thumbBackfillStarted = false;
+
+async function backfillThumbs() {
+
+  if (thumbBackfillStarted || !currentSession || !navigator.onLine) return;
+  if (navigator.connection && navigator.connection.saveData) return;
+
+  thumbBackfillStarted = true;
+
+  let tried;
+  try { tried = new Set(JSON.parse(localStorage.getItem("nyuzi_thumb_tried") || "[]")); } catch (e) { tried = new Set(); }
+
+  const todo = database.myPosts.filter(post => post.type === "image" && !post.thumb && !tried.has(post.id)).slice(0, 6);
+
+  for (const post of todo) {
+
+    tried.add(post.id);
+    try { localStorage.setItem("nyuzi_thumb_tried", JSON.stringify([...tried])); } catch (e) {}
+
+    try {
+
+      const data = await new Promise((resolve, reject) => {
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        img.onload = () => {
+          try {
+            const scale = Math.min(1, 520 / img.naturalWidth);
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.naturalWidth * scale);
+            canvas.height = Math.round(img.naturalHeight * scale);
+            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL("image/jpeg", 0.62));
+          } catch (e) { reject(e); }
+        };
+        img.onerror = reject;
+        img.src = publicPhotoUrl(post.path);
+      });
+
+      const thumbPath = await uploadPhoto(data, "posts");
+
+      post.thumb = thumbPath;
+
+      await saveDatabase();
+      await enqueue({ kind: "upsert", table: "posts", isInsert: false, rowId: post.id, payload: { thumb_path: thumbPath }, optional: true });
+
+    } catch (e) {}
+
+    await sleep(1500);
+
+  }
 
 }
 
@@ -7662,21 +7934,19 @@ async function openExplore(mode, thenOpenShop) {
 
   }
 
+  if (mode === "maker") setTimeout(backfillThumbs, 4000);
+
   if (thenOpenShop) openMakerProfile(thenOpenShop);
 
 }
 
-async function loadExplore(opts) {
+let exploreInflight = null;
 
-  const quiet = !!(opts && opts.quiet);
+async function fetchExplore(opts) {
+
   const keepOrder = !!(opts && opts.keepOrder);
 
-  if (!quiet) {
-    exploreState = "loading";
-    exploreFromCache = false;
-    feedLimit = 30;
-    renderExplore();
-  }
+  if (!exploreData.length) exploreState = "loading";
 
   const [profileRes, postRes] = await Promise.all([
     sb.from("public_profiles").select("*").eq("published", "true").order("updated_at", { ascending: false }),
@@ -7712,9 +7982,28 @@ async function loadExplore(opts) {
 
   if (keepOrder && exploreOrder.length) mergeFeedOrder(); else reshuffleFeed();
 
-  if (!quiet) {
+  // the first screen is complete before anything is shown
+  await preloadImages(feedImageUrls(0, 6), 1200);
 
-    await preloadImages(feedImageUrls(0, 10), 2500);
+}
+
+// Only one fetch runs at a time; asking again joins the one in progress
+async function loadExplore(opts) {
+
+  const quiet = !!(opts && opts.quiet);
+
+  if (!quiet && !exploreInflight) {
+    exploreState = "loading";
+    exploreFromCache = false;
+    feedLimit = FEED_PAGE;
+    renderExplore();
+  }
+
+  if (!exploreInflight) exploreInflight = fetchExplore(opts).finally(() => { exploreInflight = null; });
+
+  await exploreInflight;
+
+  if (!quiet) {
 
     renderExplore();
 
@@ -7751,10 +8040,12 @@ async function refreshFeed(opts) {
   const started = Date.now();
 
   await loadExplore({ quiet: true });
-  await preloadImages(feedImageUrls(0, 10), 2500);
   await sleep(Math.max(0, 650 - (Date.now() - started)));
 
-  feedLimit = 30;
+  // never swap cards while a finger is down
+  for (let k = 0; k < 15 && touching; k++) await sleep(100);
+
+  feedLimit = FEED_PAGE;
   renderExplore();
 
   exploreList.classList.remove("is-refreshing");
@@ -7912,7 +8203,7 @@ function setChip(value) {
 
   exploreChip = value;
   exploreSub = "";
-  feedLimit = 30;
+  feedLimit = FEED_PAGE;
   renderExplore();
 
 }
@@ -7920,7 +8211,7 @@ function setChip(value) {
 function setSub(value) {
 
   exploreSub = exploreSub === value ? "" : value;
-  feedLimit = 30;
+  feedLimit = FEED_PAGE;
   renderExplore();
 
 }
@@ -7956,9 +8247,9 @@ function cardHtml(item, i) {
   const { post, profile } = item;
 
   return `
-    <div class="post-card" style="--i:${Math.min(i, 11)}" data-shop="${profile.shopId}" data-post="${post.id}" onclick="openPostFeed('${post.id}', this)">
+    <div class="post-card" style="--i:${Math.min(i, 11)}" data-shop="${profile.shopId}" data-post="${post.id}">
       <div class="post-media" style="aspect-ratio:${aspectOf(post).toFixed(3)}">
-        ${postImage(post, i < 10)}
+        ${postImage(post, i < 6)}
         <span class="loc-pill">📍 ${escapeHtml(profile.area || profile.region)}</span>
         <button class="bm-btn ${isSaved(profile.shopId) ? "on" : ""}" data-save-shop="${profile.shopId}" onclick="toggleSaved('${profile.shopId}', event)">${BOOKMARK_SVG}</button>
         ${post.type === "video" ? `<span class="play-badge">▶</span>` : ""}
@@ -8037,11 +8328,10 @@ function renderExplore() {
     return;
   }
 
-  exploreList.innerHTML = note + feedColumnsHtml(lastFeedItems.slice(0, feedLimit))
-    + (lastFeedItems.length > feedLimit ? `<button class="btn secondary" style="margin:14px 0" onclick="showMorePhotos()">${t("Show more")}</button>` : "");
+  exploreList.innerHTML = note + feedColumnsHtml(lastFeedItems.slice(0, feedLimit)) + `<div id="feedSentinel" class="feed-sentinel"></div>`;
 
   markReadyImages(exploreList);
-  prefetchRest();
+  observeFeedSentinel();
 
 }
 
@@ -8079,9 +8369,12 @@ function vfArticle(item) {
   const { post, profile } = item;
   const ratio = aspectOf(post).toFixed(3);
 
+  // the small copy shows at once (it is already on the phone); the full picture fades in over it
+  const fullLayer = post.type !== "video" && post.thumb ? postImage(post, false, true) : "";
+
   const media = post.type === "video"
-    ? `<div class="vf-media" style="aspect-ratio:${ratio}" onclick="playVideoHere(this, '${post.id}')">${postImage(post)}<span class="play-badge">▶</span></div>`
-    : `<div class="vf-media" style="aspect-ratio:${ratio}">${postImage(post)}</div>`;
+    ? `<div class="vf-media" style="aspect-ratio:${ratio}" onclick="playVideoHere(this, '${post.id}')">${postImage(post, true)}<span class="play-badge">▶</span></div>`
+    : `<div class="vf-media" style="aspect-ratio:${ratio}">${postImage(post, true)}${fullLayer}</div>`;
 
   return `
     <article class="vf-post" data-post="${post.id}" data-shop="${profile.shopId}">
@@ -8207,6 +8500,10 @@ function doorMotion(el, opening) {
 
 function openPostFeed(postId, originEl) {
 
+  // a close that is still animating finishes first, and a second tap while open is ignored
+  if (vfClosing) finishPostFeedClose();
+  if (viewer.style.display === "block") return;
+
   let items = null;
 
   const post = explorePosts.find(x => x.id === postId);
@@ -8240,6 +8537,8 @@ function openPostFeed(postId, originEl) {
 
   doorMotion(originEl, true);
 
+  requestAnimationFrame(() => { viewerScroll.scrollTop = 0; });
+
 }
 
 function currentVfPostId() {
@@ -8254,7 +8553,44 @@ function currentVfPostId() {
 
 }
 
+let vfCloseTimer = null;
+
+function finishPostFeedClose() {
+
+  clearTimeout(vfCloseTimer);
+
+  viewer.style.display = "none";
+  viewer.style.clipPath = "";
+  viewer.style.opacity = "";
+  viewer.style.transition = "";
+  viewer.classList.remove("room-in");
+  viewerScroll.innerHTML = "";
+
+  if (vfObserver) vfObserver.disconnect();
+
+  document.body.style.overflow = "";
+  vfClosing = false;
+
+}
+
 function closePostFeed(instant) {
+
+  if (vfClosing || viewer.style.display !== "block") return;
+
+  if (instant) { finishPostFeedClose(); return; }
+
+  const id = currentVfPostId();
+  const origin = document.querySelector(`#exploreList [data-post="${id}"], .mp-grid [data-tile="${id}"]`);
+
+  vfClosing = true;
+  viewerScroll.querySelectorAll("video").forEach(v => v.pause());
+
+  doorMotion(origin, false);
+  vfCloseTimer = setTimeout(finishPostFeedClose, 380);
+
+}
+
+function closePostFeedOld(instant) {
 
   if (vfClosing || viewer.style.display !== "block") return;
 
@@ -8387,6 +8723,7 @@ async function submitPost() {
 
     let path;
     let posterPath = null;
+    let thumbPath = null;
     let w = 0;
     let h = 0;
 
@@ -8396,7 +8733,12 @@ async function submitPost() {
       w = size.w;
       h = size.h;
 
-      path = await uploadPhoto(media.dataUrl, "posts");
+      // a small copy for the feed (about a quarter of the size), and the full picture
+      const thumbData = await makeThumb(media.dataUrl, 520, 0.62);
+      const uploaded = await Promise.all([uploadPhoto(media.dataUrl, "posts"), thumbData ? uploadPhoto(thumbData, "posts").catch(() => null) : null]);
+
+      path = uploaded[0];
+      thumbPath = uploaded[1];
 
     } else {
 
@@ -8408,7 +8750,7 @@ async function submitPost() {
 
     }
 
-    const post = { id: genId(), shopId: uid, path, type: media.kind, poster: posterPath, caption, createdAt: new Date().toISOString(), w, h };
+    const post = { id: genId(), shopId: uid, path, type: media.kind, poster: posterPath, caption, createdAt: new Date().toISOString(), w, h, thumb: thumbPath };
 
     database.myPosts.unshift(post);
     pendingPost = null;
@@ -8419,7 +8761,7 @@ async function submitPost() {
       kind: "upsert", table: "posts", isInsert: true,
       payload: {
         id: post.id, shop_id: uid, media_path: path, media_type: post.type, poster_path: posterPath,
-        caption: caption || null, created_at: post.createdAt, width: w || null, height: h || null,
+        caption: caption || null, created_at: post.createdAt, width: w || null, height: h || null, thumb_path: thumbPath,
       },
     });
 
