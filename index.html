@@ -863,6 +863,48 @@ img.fade.broken { visibility: hidden; }
 .tc.playing .tc-text, .tc.playing .tc-shade { display: none; }
 
 
+
+.nav button { position: relative; }
+.nav button.has-dot::after { content: ""; position: absolute; top: 6px; left: calc(50% + 8px); width: 10px; height: 10px; border-radius: 50%; background: #ef4444; border: 2px solid #fff; }
+i.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #ef4444; margin-left: 8px; vertical-align: middle; }
+.room-ico.sm { width: 38px; height: 38px; font-size: 19px; border-radius: 12px; }
+
+/* ---- the chat ---- */
+body.in-chat .nav { display: none; }
+#room.chat-screen { padding: 0 14px 96px !important; }
+.chat-top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; padding: calc(10px + env(safe-area-inset-top)) 0 10px; margin: 0 -14px; padding-left: 8px; padding-right: 14px; background: rgba(255,255,255,.94); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid #eee; }
+.chat-back { border: none; background: none; font-size: 34px; line-height: 1; color: var(--primary); padding: 0 10px 4px; }
+.chat-title { display: flex; align-items: center; gap: 10px; border: none; background: none; text-align: left; min-width: 0; flex: 1; padding: 0; }
+.chat-title-text { display: flex; flex-direction: column; min-width: 0; }
+.chat-title-text b { font-size: 16px; color: #111; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-title-text small { font-size: 12px; color: #888; }
+.chat-note { background: #f0eefc; color: var(--primary); border-radius: 12px; padding: 8px 12px; font-size: 12px; margin: 10px 0 4px; text-align: center; }
+.chat-day { text-align: center; font-size: 12px; color: #888; margin: 16px 0 6px; }
+.chat-earlier { display: block; margin: 8px auto; border: none; background: #eee; color: #555; border-radius: 999px; padding: 8px 16px; font-size: 13px; }
+.msg { display: flex; align-items: flex-end; gap: 8px; margin: 8px 0; }
+.msg.same { margin-top: 2px; }
+.msg.me { justify-content: flex-end; }
+.msg-av { border: none; background: none; padding: 0; width: 32px; flex-shrink: 0; }
+.bubble { max-width: 78%; padding: 8px 12px 6px; border-radius: 18px; background: #fff; box-shadow: 0 1px 4px rgba(20,20,40,.08); word-wrap: break-word; overflow-wrap: anywhere; }
+.msg.me .bubble { background: var(--primary); color: #fff; border-bottom-right-radius: 6px; }
+.msg:not(.me) .bubble { border-bottom-left-radius: 6px; }
+.bubble .who { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
+.chat-text { white-space: pre-wrap; font-size: 15px; line-height: 1.35; }
+.chat-gone { opacity: .6; font-size: 14px; }
+.chat-meta { display: block; text-align: right; font-size: 10px; opacity: .65; margin-top: 2px; }
+.chat-state { margin-right: 6px; }
+.chat-state.bad { color: #ef4444; font-weight: 700; opacity: 1; }
+.msg.me .chat-state.bad { color: #ffd6d6; }
+.chat-new { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + var(--kb, 0px)); z-index: 6; border: none; background: var(--primary); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.25); display: none; }
+.chat-new.show { display: block; }
+.chat-compose { display: none; position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 9; align-items: flex-end; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid #eee; }
+body.in-chat .chat-compose { display: flex; }
+.chat-compose textarea { flex: 1; resize: none; border: 1px solid #ddd; border-radius: 20px; padding: 10px 14px; font: inherit; font-size: 16px; line-height: 1.3; max-height: 120px; background: #fff; }
+.chat-compose textarea:focus { outline: none; border-color: var(--primary); }
+.chat-compose button { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
+.chat-compose button svg { width: 22px; height: 22px; fill: #fff; margin-left: 2px; }
+.sheet-actions { display: flex; flex-direction: column; gap: 10px; }
+
 .room-head { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: #888; margin: 18px 0 8px; }
 .room-card { display: flex; align-items: center; gap: 14px; width: 100%; background: white; border: none; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; text-align: left; box-shadow: 0 2px 10px rgba(20,20,40,.06); }
 .room-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--primary-light); display: grid; place-items: center; font-size: 24px; flex-shrink: 0; }
@@ -2499,9 +2541,22 @@ html.no-splash #splash {
   <div id="communityList"></div>
 </section>
 
-<section id="room" class="screen">
-  <button class="back" onclick="show('community')">‹ Community</button>
-  <div id="roomContent"></div>
+<section id="room" class="screen chat-screen">
+  <div class="chat-top">
+    <button class="chat-back" onclick="leaveChat()" aria-label="Back">‹</button>
+    <button class="chat-title" onclick="openRoomInfo(chatState.room)">
+      <span class="room-ico sm" id="chatIcon"></span>
+      <span class="chat-title-text"><b id="chatName"></b><small id="chatSub"></small></span>
+    </button>
+  </div>
+  <div class="chat-note" id="chatNote"></div>
+  <div class="chat-list" id="chatList"></div>
+  <button class="chat-new" id="chatNew" onclick="chatScrollBottom()">↓ <span>New messages</span></button>
+</section>
+
+<section id="roomInfo" class="screen">
+  <button class="back" onclick="closeRoomInfo()">‹ Back</button>
+  <div id="roomInfoContent"></div>
 </section>
 
 <!-- BUSINESS (PRO) -->
@@ -2677,6 +2732,11 @@ html.no-splash #splash {
 
 </section>
 
+
+<div class="chat-compose" id="chatCompose">
+  <textarea id="chatInput" rows="1" maxlength="500" placeholder="Message…" enterkeyhint="send" aria-label="Message"></textarea>
+  <button id="chatSend" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10.1 15 12 3.3 13.9z"/></svg></button>
+</div>
 
 <!-- NAVIGATION -->
 <nav class="nav">
@@ -3223,6 +3283,23 @@ const SW = {
   "No published pages yet.": "Bado hakuna kurasa zilizochapishwa.",
   "Join me on Nyuzi House": "Jiunge nami kwenye Nyuzi House",
   "‹ Community": "‹ Jumuiya",
+  "Buy & Sell": "Nunua & Uza",
+  "Open to all makers": "Wazi kwa mafundi wote",
+  "Open to every maker. Buy, sell or swap fabric, machines, tools and more.": "Wazi kwa kila fundi. Nunua, uza au badilishana vitambaa, mashine, vifaa na zaidi.",
+  "Message…": "Andika ujumbe…",
+  "Be kind and keep it about the craft. Report anything that feels wrong.": "Kuwa na heshima na zungumza mambo ya kazi. Ripoti chochote kisicho sawa.",
+  "Never send money before you see the item. Meet in a public place. Report scams.": "Usitume pesa kabla ya kuona bidhaa. Kutana mahali pa wazi. Ripoti ulaghai.",
+  "Earlier messages": "Ujumbe wa awali",
+  "Message deleted": "Ujumbe umefutwa",
+  "Delete message": "Futa ujumbe",
+  "Report this message": "Ripoti ujumbe huu",
+  "Thanks. We will look at it.": "Asante. Tutaliangalia.",
+  "Not sent": "Haukutumwa",
+  "New messages": "Ujumbe mpya",
+  "No messages yet. Say hello!": "Bado hakuna ujumbe. Anza kusalimia!",
+  "Can't reach the chat right now.": "Hatuwezi kufikia mazungumzo sasa hivi.",
+  "You are sending too fast. Wait a moment.": "Unatuma haraka sana. Subiri kidogo.",
+  "Maker": "Fundi",
 };
 const INSTALL_IOS_SW = "\n      <p><b>Weka kwenye iPhone</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Safari</b><br>\n        2. Gusa kitufe cha <b>Shiriki</b> (mraba wenye mshale)<br>\n        3. Gusa <b>Ongeza kwenye Skrini ya Nyumbani</b><br>\n        4. Gusa <b>Ongeza</b>\n      </p>\n      <p class=\"muted\" style=\"margin-top:10px\">Umeufungua kupitia WhatsApp au Instagram? Gusa kitufe cha ⋯ au dira kisha chagua <b>Fungua kwenye Safari</b> kwanza.</p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
 const INSTALL_ANDROID_SW = "\n      <p><b>Weka kwenye Android</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Chrome</b><br>\n        2. Gusa menyu ya <b>⋮</b> (juu kulia)<br>\n        3. Gusa <b>Sakinisha app</b> au <b>Ongeza kwenye skrini ya mwanzo</b>\n      </p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
@@ -3522,6 +3599,7 @@ function createLocalSupabaseClient(url, anonKey) {
     let payload = null;
     const filters = [];
     let orderClause = null;
+    let limitClause = null;
     let wantSingle = false;
     let upsertFlag = false;
 
@@ -3534,12 +3612,16 @@ function createLocalSupabaseClient(url, anonKey) {
       delete() { mode = "delete"; return builder; },
       eq(col, val) { filters.push(encodeURIComponent(col) + "=eq." + encodeURIComponent(val)); return builder; },
       order(col, opts) { orderClause = "order=" + encodeURIComponent(col) + "." + (opts && opts.ascending === false ? "desc" : "asc"); return builder; },
+      gt(col, val) { filters.push(encodeURIComponent(col) + "=gt." + encodeURIComponent(val)); return builder; },
+      lt(col, val) { filters.push(encodeURIComponent(col) + "=lt." + encodeURIComponent(val)); return builder; },
+      limit(n) { limitClause = "limit=" + n; return builder; },
       single() { wantSingle = true; return builder; },
 
       then(resolve, reject) {
 
         const qp = filters.slice();
         if (orderClause) qp.push(orderClause);
+        if (limitClause) qp.push(limitClause);
 
         const headers = {};
         if (wantSingle) headers.Accept = "application/vnd.pgrst.object+json";
@@ -4079,9 +4161,10 @@ async function runQueuedOp(op) {
 
     }
 
-    if (op.optional) return { ok: true };
-
     const isServerError = !!(err && (err.code || err.details || err.hint));
+
+    // an optional step the server refuses is dropped (it never blocks the rest); a missing connection just waits
+    if (op.optional && isServerError) return { ok: true };
 
     return { ok: false, isServerError };
 
@@ -4126,7 +4209,7 @@ function renderSyncStatus() {
 
 }
 
-window.addEventListener("online", () => { syncPaused = false; attemptSync(); });
+window.addEventListener("online", () => { syncPaused = false; syncQueue.forEach(op => { op.lastAttemptAt = 0; }); attemptSync(); });
 setInterval(() => attemptSync(), 30000);
 
 
@@ -4653,7 +4736,7 @@ function show(screen) {
     home: "navShop", customers: "navShop", profile: "navShop", measurements: "navShop",
     newCustomer: "navShop", orders: "navShop", newOrder: "navShop",
     business: "navShop", newExpense: "navShop", newIncome: "navShop",
-    community: "navCommunity", room: "navCommunity",
+    community: "navCommunity", room: "navCommunity", roomInfo: "navCommunity",
     me: "navMe", myProfile: "navMe", settings: "navMe",
   };
 
@@ -6461,11 +6544,12 @@ function closeMakerProfile() {
 
   const toEditor = makerBackTarget === "myProfile";
   const toRoom = makerBackTarget === "room";
+  const toRoomInfo = makerBackTarget === "roomInfo";
 
-  show(toEditor ? "myProfile" : toRoom ? "room" : "explore");
+  show(toEditor ? "myProfile" : toRoom ? "room" : toRoomInfo ? "roomInfo" : "explore");
 
   // Put the person back where they were
-  const y = toRoom ? 0 : toEditor ? editorScrollY : exploreScrollY;
+  const y = (toRoom || toRoomInfo) ? 0 : toEditor ? editorScrollY : exploreScrollY;
   requestAnimationFrame(() => window.scrollTo(0, y));
 
 }
@@ -8023,7 +8107,7 @@ async function openExplore(mode, thenOpenShop) {
 
   }
 
-  if (mode === "maker") setTimeout(backfillThumbs, 4000);
+  if (mode === "maker") { setTimeout(backfillThumbs, 4000); startChatDot(); }
 
   if (thenOpenShop) openMakerProfile(thenOpenShop);
 
@@ -8966,14 +9050,23 @@ function formatBusinessMonthLabel(offset) {
 
 }
 
-/* ---------- Community: rooms by skill and by place ---------- */
+/* ---------- Community: rooms by skill and place, with chat ---------- */
 
 const COMMUNITY_MIN = 5;
+const CHAT_PAGE = 50;
+const CHAT_MAX = 500;
+const CHAT_POLL_MS = 3000;
+
 let communityCounts = { craft: {}, region: {} };
 let communityLoaded = false;
-let currentRoomIndex = 0;
+let chatLatest = {};
+let chatState = null;
+let chatTimer = null;
+let chatDotTimer = null;
 
-// Everyone is placed automatically: one room for their skill, one for their region
+function myId() { return currentSession && currentSession.user ? currentSession.user.id : null; }
+
+// Everyone is placed automatically: a room for their skill, one for their region, and Buy & Sell for all
 function myRooms() {
 
   const p = database.publicProfile;
@@ -8981,20 +9074,30 @@ function myRooms() {
 
   if (!p) return rooms;
 
-  if (p.craft && p.craft !== "Other" && SPECIALTIES[p.craft]) rooms.push({ kind: "craft", key: p.craft });
-  if (p.region) rooms.push({ kind: "region", key: p.region });
+  if (p.craft && p.craft !== "Other" && SPECIALTIES[p.craft]) rooms.push({ kind: "craft", key: p.craft, id: "craft:" + p.craft });
+  if (p.region) rooms.push({ kind: "region", key: p.region, id: "region:" + p.region });
 
   return rooms;
 
 }
 
+function allRooms() {
+
+  return database.publicProfile ? myRooms().concat([{ kind: "buysell", key: "buysell", id: "buysell" }]) : [];
+
+}
+
 function roomName(room) {
+
+  if (room.kind === "buysell") return t("Buy & Sell");
 
   return t("{name} community", { name: room.kind === "craft" ? t(room.key) : room.key });
 
 }
 
 function roomIcon(room) {
+
+  if (room.kind === "buysell") return "🛒";
 
   return room.kind === "craft" ? (CRAFT_ICONS[room.key] || "✨") : "📍";
 
@@ -9009,6 +9112,12 @@ function roomMembers(room) {
 function roomCount(room) {
 
   return (communityCounts[room.kind] || {})[room.key] || 0;
+
+}
+
+function roomIsOpen(room) {
+
+  return room.kind === "buysell" || roomCount(room) >= COMMUNITY_MIN;
 
 }
 
@@ -9041,7 +9150,7 @@ async function loadCommunityCounts() {
     // you always count in your own rooms, published or not
     const mine = database.publicProfile;
 
-    if (mine && !exploreData.some(p => p.shopId === (currentSession && currentSession.user.id))) {
+    if (mine && !exploreData.some(p => p.shopId === myId())) {
       if (mine.craft) counts.craft[mine.craft] = (counts.craft[mine.craft] || 0) + 1;
       if (mine.region) counts.region[mine.region] = (counts.region[mine.region] || 0) + 1;
     }
@@ -9059,10 +9168,88 @@ function membersText(n) {
 
 }
 
+/* ----- what is new: a dot on the Community tab and on each room ----- */
+
+function readMap() {
+
+  try { return JSON.parse(localStorage.getItem("nyuzi_chat_read") || "{}"); } catch (e) { return {}; }
+
+}
+
+function markRoomRead(roomId, at) {
+
+  if (!at) return;
+
+  const map = readMap();
+
+  if (map[roomId] && new Date(map[roomId]) >= new Date(at)) return;
+
+  map[roomId] = at;
+
+  try { localStorage.setItem("nyuzi_chat_read", JSON.stringify(map)); } catch (e) {}
+
+  updateChatDot();
+
+}
+
+function roomUnread(roomId) {
+
+  const latest = chatLatest[roomId];
+
+  if (!latest || latest.author === myId()) return false;
+
+  const read = readMap()[roomId];
+
+  return !read || new Date(latest.at) > new Date(read);
+
+}
+
+function updateChatDot() {
+
+  const nav = document.getElementById("navCommunity");
+
+  if (nav) nav.classList.toggle("has-dot", allRooms().some(room => roomUnread(room.id)));
+
+  if (document.querySelector("#community.active")) renderCommunity();
+
+}
+
+async function refreshChatDot() {
+
+  if (!currentSession || !database.publicProfile || document.hidden) return;
+
+  try {
+
+    const { data, error } = await sb.rpc("community_latest", {});
+
+    if (!error && Array.isArray(data)) {
+      chatLatest = {};
+      data.forEach(row => { chatLatest[row.room] = { at: row.last_at, author: row.last_author }; });
+    }
+
+  } catch (e) {}
+
+  updateChatDot();
+
+}
+
+function startChatDot() {
+
+  if (chatDotTimer) return;
+
+  chatDotTimer = setInterval(refreshChatDot, 30000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshChatDot(); });
+
+  refreshChatDot();
+
+}
+
+/* ----- the list of rooms ----- */
+
 function renderCommunity() {
 
   const box = document.getElementById("communityList");
-  const rooms = myRooms();
+  const rooms = allRooms();
 
   if (!rooms.length) {
 
@@ -9080,16 +9267,18 @@ function renderCommunity() {
   box.innerHTML = `<h3 class="room-head">${t("Your communities")}</h3>` + rooms.map((room, i) => {
 
     const n = roomCount(room);
-    const open = n >= COMMUNITY_MIN;
+    const open = roomIsOpen(room);
+    const sub = room.kind === "buysell" ? t("Open to all makers") : (communityLoaded ? membersText(n) : "…");
+    const pill = room.kind === "buysell" || (communityLoaded && open) ? t("Open") : communityLoaded ? t("{n} of 5", { n }) : "";
 
     return `
       <button class="room-card" onclick="openRoom(${i})">
         <span class="room-ico">${roomIcon(room)}</span>
-        <span class="room-info"><b>${escapeHtml(roomName(room))}</b><span>${communityLoaded ? membersText(n) : "…"}</span></span>
-        <span class="room-pill ${open ? "on" : ""}">${!communityLoaded ? "" : open ? t("Open") : t("{n} of 5", { n })}</span>
+        <span class="room-info"><b>${escapeHtml(roomName(room))}${roomUnread(room.id) ? '<i class="dot"></i>' : ""}</b><span>${sub}</span></span>
+        <span class="room-pill ${open ? "on" : ""}">${pill}</span>
       </button>`;
 
-  }).join("") + `<p class="room-note">${t("Chat rooms and Buy & Sell are coming next.")}</p>`;
+  }).join("");
 
 }
 
@@ -9099,48 +9288,53 @@ async function openCommunity() {
   show("community");
   window.scrollTo(0, 0);
 
+  refreshChatDot();
   await loadCommunityCounts();
 
   if (document.querySelector("#community.active")) renderCommunity();
 
 }
 
-function openRoom(i) {
+async function openRoom(i) {
 
-  currentRoomIndex = i;
-  renderRoom();
-  show("room");
-  window.scrollTo(0, 0);
+  const room = allRooms()[i];
+
+  if (!room) return;
+
+  if (!communityLoaded) await loadCommunityCounts();
+
+  if (roomIsOpen(room)) openChat(room); else openRoomInfo(room);
 
 }
 
-function renderRoom() {
+/* ----- room information: members, and the invite while a room is still growing ----- */
 
-  const room = myRooms()[currentRoomIndex];
-  const box = document.getElementById("roomContent");
-
-  if (!room) { box.innerHTML = ""; return; }
+function openRoomInfo(room) {
 
   const n = roomCount(room);
-  const open = n >= COMMUNITY_MIN;
-  const members = roomMembers(room);
-  const me = currentSession && currentSession.user.id;
+  const open = roomIsOpen(room);
+  const me = myId();
+  const box = document.getElementById("roomInfoContent");
 
-  const status = open
-    ? `<div class="room-banner on">${t("Chat opens in the next update.")}</div>`
+  const status = room.kind === "buysell"
+    ? `<div class="room-banner on">${t("Open to every maker. Buy, sell or swap fabric, machines, tools and more.")}</div>`
+    : open ? ""
     : `<div class="room-banner">${t("{n} of 5 members. A community opens when five people have joined.", { n })}</div>`;
 
   const invite = open ? "" : `<button class="btn" style="margin:14px 0" onclick="inviteMakers()">${t("Invite makers")}</button>`;
+  const members = room.kind === "buysell" ? [] : roomMembers(room);
+
+  box.dataset.open = open ? "1" : "";
 
   box.innerHTML = `
     <div class="room-hero">
       <span class="room-ico big">${roomIcon(room)}</span>
       <h2>${escapeHtml(roomName(room))}</h2>
-      <p>${membersText(n)}</p>
+      <p>${room.kind === "buysell" ? t("Open to all makers") : membersText(n)}</p>
     </div>
     ${status}
     ${invite}
-    <h3 class="room-head">${t("Members")}</h3>
+    ${room.kind === "buysell" ? "" : `<h3 class="room-head">${t("Members")}</h3>
     <div class="room-members">
       ${members.map(m => `
         <button class="room-member" onclick="openMemberFromRoom('${m.shopId}')">
@@ -9148,14 +9342,25 @@ function renderRoom() {
           <b>${escapeHtml(m.shopName)}${m.shopId === me ? ` <em>${t("You")}</em>` : ""}</b>
           <span>${escapeHtml(t(m.craft))}</span>
         </button>`).join("") || `<p class="room-note">${t("No published pages yet.")}</p>`}
-    </div>`;
+    </div>`}`;
+
+  show("roomInfo");
+  window.scrollTo(0, 0);
+
+}
+
+function closeRoomInfo() {
+
+  const wasOpen = document.getElementById("roomInfoContent").dataset.open === "1";
+
+  if (wasOpen && chatState) show("room"); else show("community");
 
 }
 
 function openMemberFromRoom(shopId) {
 
   openMakerProfile(shopId);
-  makerBackTarget = "room";
+  makerBackTarget = "roomInfo";
 
 }
 
@@ -9169,6 +9374,466 @@ function inviteMakers() {
   try { navigator.clipboard.writeText(url); showToast(t("Link copied")); } catch (e) {}
 
 }
+
+/* ----- the chat ----- */
+
+function chatMessage(row) {
+
+  return {
+    id: row.id, room: row.room, authorId: row.author_id, authorName: row.author_name || t("Maker"),
+    authorAvatar: row.author_avatar || null, body: row.body || "", createdAt: row.created_at, deleted: !!row.deleted,
+  };
+
+}
+
+async function openChat(room) {
+
+  if (!chatState || chatState.room.id !== room.id) {
+    chatState = { room, messages: [], hasMore: false, busy: false, lastSendAt: 0, polls: 0, sig: "", offline: false, loaded: false };
+  }
+
+  document.getElementById("chatIcon").textContent = roomIcon(room);
+  document.getElementById("chatName").textContent = roomName(room);
+  document.getElementById("chatSub").textContent = room.kind === "buysell" ? t("Open to all makers") : membersText(roomCount(room));
+  document.getElementById("chatNote").textContent = room.kind === "buysell"
+    ? t("Never send money before you see the item. Meet in a public place. Report scams.")
+    : t("Be kind and keep it about the craft. Report anything that feels wrong.");
+
+  show("room");
+  renderChat(true);
+
+  await loadChatFirst();
+
+}
+
+function leaveChat() {
+
+  show("community");
+  renderCommunity();
+
+}
+
+async function loadChatFirst() {
+
+  const state = chatState;
+
+  const { data, error } = await sb.from("chat_messages").select("*").eq("room", state.room.id).order("created_at", { ascending: false }).limit(CHAT_PAGE);
+
+  if (state !== chatState) return;
+
+  state.loaded = true;
+  state.offline = !!error;
+
+  if (!error && data) {
+    mergeChat(data.map(chatMessage));
+    state.hasMore = data.length >= CHAT_PAGE;
+  }
+
+  renderChat(true);
+  markChatRead();
+
+}
+
+async function loadEarlier() {
+
+  const state = chatState;
+  const oldest = state.messages.find(m => !m.pending && !m.failed);
+
+  if (!oldest) return;
+
+  const { data, error } = await sb.from("chat_messages").select("*").eq("room", state.room.id).lt("created_at", oldest.createdAt).order("created_at", { ascending: false }).limit(CHAT_PAGE);
+
+  if (error || !data || state !== chatState) return;
+
+  const keep = window.scrollY;
+  const before = document.body.scrollHeight;
+
+  mergeChat(data.map(chatMessage));
+  state.hasMore = data.length >= CHAT_PAGE;
+
+  renderChat(false);
+  window.scrollTo(0, keep + (document.body.scrollHeight - before));
+
+}
+
+function newestServerAt() {
+
+  const server = chatState.messages.filter(m => !m.pending && !m.failed);
+
+  return server.length ? server[server.length - 1].createdAt : null;
+
+}
+
+function mergeChat(incoming) {
+
+  const byId = new Map(chatState.messages.map(m => [m.id, m]));
+
+  incoming.forEach(m => { byId.set(m.id, { ...(byId.get(m.id) || {}), ...m, pending: false, failed: false, misses: 0 }); });
+
+  chatState.messages = [...byId.values()].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
+
+}
+
+async function pollChat() {
+
+  const state = chatState;
+
+  if (!state || state.busy || !document.querySelector("#room.active")) return;
+
+  state.busy = true;
+
+  try {
+
+    state.polls++;
+
+    // new messages every few seconds; now and then the latest page again, to catch deleted ones
+    const refreshAll = state.polls % 5 === 0 || !newestServerAt();
+    let query = sb.from("chat_messages").select("*").eq("room", state.room.id);
+
+    query = refreshAll ? query.order("created_at", { ascending: false }).limit(CHAT_PAGE) : query.gt("created_at", newestServerAt()).order("created_at", { ascending: true }).limit(200);
+
+    const { data, error } = await query;
+
+    if (state !== chatState) return;
+
+    state.offline = !!error;
+
+    if (!error && data) {
+
+      const wasNearBottom = nearChatBottom();
+      const before = state.messages.length;
+
+      mergeChat(data.map(chatMessage));
+      checkPendingMessages(data);
+
+      const changed = chatSignature() !== state.sig;
+
+      if (changed) renderChat(wasNearBottom);
+      if (!wasNearBottom && state.messages.length > before) document.getElementById("chatNew").classList.add("show");
+
+      markChatRead();
+
+    }
+
+  } finally {
+
+    state.busy = false;
+
+  }
+
+}
+
+// A message that is no longer waiting to be sent and never arrived did not go through
+function checkPendingMessages(serverRows) {
+
+  const ids = new Set(serverRows.map(r => r.id));
+
+  chatState.messages.forEach(m => {
+
+    if (!m.pending) return;
+
+    const queued = syncQueue.some(op => op.rowId === m.id);
+
+    if (queued || ids.has(m.id)) { m.misses = 0; return; }
+
+    m.misses = (m.misses || 0) + 1;
+
+    if (m.misses >= 2 && Date.now() - new Date(m.createdAt).getTime() > 5000) { m.pending = false; m.failed = true; }
+
+  });
+
+}
+
+function startChatPolling() {
+
+  stopChatPolling();
+  chatTimer = setInterval(pollChat, CHAT_POLL_MS);
+
+}
+
+function stopChatPolling() {
+
+  clearInterval(chatTimer);
+  chatTimer = null;
+
+}
+
+function markChatRead() {
+
+  const newest = chatState && chatState.messages.filter(m => !m.pending && !m.failed).slice(-1)[0];
+
+  if (newest) markRoomRead(chatState.room.id, newest.createdAt);
+
+}
+
+function chatSignature() {
+
+  return chatState.messages.map(m => m.id + (m.deleted ? "d" : "") + (m.pending ? "p" : "") + (m.failed ? "f" : "")).join(",") + "|" + chatState.hasMore + "|" + chatState.offline;
+
+}
+
+function nearChatBottom() {
+
+  return window.innerHeight + window.scrollY >= document.body.scrollHeight - 180;
+
+}
+
+function chatScrollBottom() {
+
+  window.scrollTo(0, document.body.scrollHeight);
+  document.getElementById("chatNew").classList.remove("show");
+
+}
+
+function hashColor(name) {
+
+  const colors = ["#c2410c", "#0f766e", "#7c3aed", "#be185d", "#1d4ed8", "#a16207", "#15803d", "#b91c1c"];
+  let sum = 0;
+
+  for (const ch of String(name)) sum += ch.charCodeAt(0);
+
+  return colors[sum % colors.length];
+
+}
+
+function dayLabel(iso) {
+
+  const d = new Date(iso);
+  const today = new Date();
+  const yesterday = new Date(Date.now() - 86400000);
+
+  if (d.toDateString() === today.toDateString()) return t("Today");
+  if (d.toDateString() === yesterday.toDateString()) return t("Yesterday");
+
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: d.getFullYear() === today.getFullYear() ? undefined : "numeric" });
+
+}
+
+function clockTime(iso) {
+
+  return new Date(iso).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+
+}
+
+function renderChat(stick) {
+
+  const state = chatState;
+  const list = document.getElementById("chatList");
+
+  if (!state) return;
+
+  const me = myId();
+  let html = "";
+  let lastDay = "";
+
+  if (state.hasMore) html += `<button class="chat-earlier" onclick="loadEarlier()">${t("Earlier messages")}</button>`;
+
+  if (!state.messages.length) {
+    html += `<p class="room-note">${!state.loaded ? "" : state.offline ? t("Can't reach the chat right now.") : t("No messages yet. Say hello!")}</p>`;
+  }
+
+  state.messages.forEach((m, i) => {
+
+    const day = dayLabel(m.createdAt);
+
+    if (day !== lastDay) { html += `<div class="chat-day">${escapeHtml(day)}</div>`; lastDay = day; }
+
+    const mine = m.authorId === me;
+    const prev = state.messages[i - 1];
+    const sameAuthor = prev && prev.authorId === m.authorId && dayLabel(prev.createdAt) === day;
+
+    const body = m.deleted
+      ? `<i class="chat-gone">${t("Message deleted")}</i>`
+      : `<span class="chat-text">${escapeHtml(m.body)}</span>`;
+
+    const status = m.failed ? `<span class="chat-state bad">${t("Not sent")} ⟳</span>` : m.pending ? `<span class="chat-state">⏱</span>` : "";
+
+    html += `
+      <div class="msg ${mine ? "me" : ""} ${sameAuthor ? "same" : ""}" data-msg="${m.id}">
+        ${mine ? "" : `<button class="msg-av" onclick="openChatAuthor('${m.authorId}')">${sameAuthor ? "" : avatarHtml({ shopName: m.authorName, avatar: m.authorAvatar }, 32)}</button>`}
+        <div class="bubble" onclick="openChatActions('${m.id}')">
+          ${mine || sameAuthor ? "" : `<div class="who" style="color:${hashColor(m.authorName)}">${escapeHtml(m.authorName)}</div>`}
+          ${body}
+          <span class="chat-meta">${status}${clockTime(m.createdAt)}</span>
+        </div>
+      </div>`;
+
+  });
+
+  list.innerHTML = html;
+  state.sig = chatSignature();
+
+  if (stick) chatScrollBottom();
+
+}
+
+function openChatAuthor(shopId) {
+
+  if (!exploreData.some(p => p.shopId === shopId)) return;
+
+  openMakerProfile(shopId);
+  makerBackTarget = "room";
+
+}
+
+function sendChat() {
+
+  const input = document.getElementById("chatInput");
+  const body = input.value.trim();
+
+  if (!body || !chatState || !database.publicProfile) return;
+
+  // too quick: the words stay in the box
+  if (Date.now() - chatState.lastSendAt < 800) { showToast(t("You are sending too fast. Wait a moment.")); return; }
+
+  chatState.lastSendAt = Date.now();
+
+  const mine = database.publicProfile;
+  const msg = {
+    id: genId(), room: chatState.room.id, authorId: myId(), authorName: mine.shopName, authorAvatar: mine.avatar,
+    body: body.slice(0, CHAT_MAX), createdAt: new Date().toISOString(), deleted: false, pending: true, misses: 0,
+  };
+
+  chatState.messages.push(msg);
+
+  input.value = "";
+  fitChatInput();
+  renderChat(true);
+
+  queueChatMessage(msg);
+
+}
+
+function queueChatMessage(msg) {
+
+  enqueue({ kind: "upsert", table: "chat_messages", isInsert: true, rowId: msg.id, payload: { id: msg.id, room: msg.room, author_id: msg.authorId, body: msg.body }, optional: true });
+
+  setTimeout(pollChat, 1200);
+
+}
+
+function openSheet(html) {
+
+  document.getElementById("modalBox").innerHTML = html;
+  document.getElementById("modalOverlay").classList.add("show");
+
+}
+
+function openChatActions(id) {
+
+  const m = chatState && chatState.messages.find(x => x.id === id);
+
+  if (!m || m.deleted) return;
+
+  const mine = m.authorId === myId();
+
+  const buttons = m.failed
+    ? `<button class="btn" onclick="retryChat('${id}')">${t("Try again")}</button><button class="btn secondary" onclick="deleteChat('${id}')">${t("Delete message")}</button>`
+    : mine ? `<button class="btn secondary" onclick="deleteChat('${id}')">${t("Delete message")}</button>`
+    : `<button class="btn secondary" onclick="reportChat('${id}')">${t("Report this message")}</button>`;
+
+  openSheet(`<div class="sheet-actions">${buttons}<button class="btn secondary" onclick="closeModal()">${t("Cancel")}</button></div>`);
+
+}
+
+function retryChat(id) {
+
+  closeModal();
+
+  const m = chatState.messages.find(x => x.id === id);
+
+  if (!m) return;
+
+  m.failed = false; m.pending = true; m.misses = 0;
+
+  renderChat(false);
+  queueChatMessage(m);
+
+}
+
+function deleteChat(id) {
+
+  closeModal();
+
+  const m = chatState.messages.find(x => x.id === id);
+
+  if (!m) return;
+
+  m.deleted = true;
+  renderChat(false);
+
+  if (m.failed || m.pending) { m.pending = false; return; }
+
+  enqueue({ kind: "upsert", table: "chat_messages", isInsert: false, rowId: id, payload: { deleted: true }, optional: true });
+
+}
+
+function reportChat(id) {
+
+  closeModal();
+
+  enqueue({ kind: "upsert", table: "chat_reports", isInsert: true, rowId: genId(), payload: { message_id: id, reporter_id: myId() }, optional: true });
+
+  showToast(t("Thanks. We will look at it."));
+
+}
+
+/* ----- the box at the bottom, and the keyboard ----- */
+
+function fitChatInput() {
+
+  const input = document.getElementById("chatInput");
+
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+
+}
+
+function fitComposer() {
+
+  const vv = window.visualViewport;
+
+  if (!vv) return;
+
+  document.documentElement.style.setProperty("--kb", Math.max(0, window.innerHeight - vv.height - vv.offsetTop) + "px");
+
+}
+
+(function setUpChat() {
+
+  const room = document.getElementById("room");
+  const input = document.getElementById("chatInput");
+
+  // the chat page is full screen: no tab bar; messages are fetched while it is open
+  new MutationObserver(() => {
+
+    const on = room.classList.contains("active");
+
+    document.body.classList.toggle("in-chat", on);
+
+    if (on) { startChatPolling(); fitComposer(); } else stopChatPolling();
+
+  }).observe(room, { attributes: true, attributeFilter: ["class"] });
+
+  input.addEventListener("input", fitChatInput);
+
+  input.addEventListener("keydown", event => {
+
+    if (event.key === "Enter" && !event.shiftKey && !window.matchMedia("(pointer: coarse)").matches) {
+      event.preventDefault();
+      sendChat();
+    }
+
+  });
+
+  window.addEventListener("scroll", () => { if (nearChatBottom()) document.getElementById("chatNew").classList.remove("show"); }, { passive: true });
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitComposer);
+    window.visualViewport.addEventListener("scroll", fitComposer);
+  }
+
+})();
 
 
 function openBusiness() {
