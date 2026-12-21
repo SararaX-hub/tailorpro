@@ -838,6 +838,54 @@ img.fade.ready { opacity: 1; }
 img.fade.broken { visibility: hidden; }
 .feed-sentinel { height: 2px; }
 
+/* ---- the opened post: a big feature card ---- */
+.viewer { background: #f2f2f7; }
+.vf-scroll { padding-left: 14px; padding-right: 14px; }
+.vf-post.tc { position: relative; border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 5.3; margin: 0 0 20px; padding: 0; background: #1b1b2f; box-shadow: 0 14px 36px rgba(20,20,40,.22); border-bottom: none; cursor: pointer; }
+.tc-media { position: absolute; inset: 0; width: auto; max-height: none; background: var(--primary-light); }
+.tc-shade { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,.10) 0%, rgba(0,0,0,0) 30%, rgba(0,0,0,.35) 55%, rgba(0,0,0,.80) 100%); pointer-events: none; }
+.tc-play { position: absolute; top: 30%; left: 50%; transform: translate(-50%, -50%); width: 68px; height: 68px; border-radius: 50%; border: none; background: rgba(40,50,120,.62); color: #fff; font-size: 26px; padding-left: 4px; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.tc-bm { position: absolute; top: 14px; right: 14px; width: 40px; height: 40px; border-radius: 50%; border: none; background: rgba(0,0,0,.38); color: #fff; display: grid; place-items: center; }
+.tc-bm.on { background: var(--primary); }
+.tc-bm.on .bm-ico { fill: currentColor; }
+.tc-text { position: absolute; left: 22px; right: 22px; bottom: 104px; color: #fff; pointer-events: none; }
+.tc-label { text-transform: uppercase; font-size: 13px; font-weight: 700; letter-spacing: .6px; opacity: .85; margin-bottom: 6px; }
+.tc-title { font-size: 27px; line-height: 1.13; font-weight: 800; margin: 0 0 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tc-sub { font-size: 16px; margin: 0; opacity: .88; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.tc-time { display: block; margin-top: 8px; font-size: 11px; opacity: .6; }
+.tc-foot { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 12px; padding: 14px 18px 16px; background: rgba(12,12,32,.55); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); color: #fff; }
+.tc-foot .avatar { border-radius: 14px; border: none; }
+.tc-who { flex: 1; min-width: 0; }
+.tc-who b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-who span { display: block; font-size: 13px; opacity: .75; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tc-wa { width: 48px; height: 48px; border-radius: 50%; background: #25D366; display: grid; place-items: center; flex-shrink: 0; box-shadow: 0 4px 12px rgba(37,211,102,.45); }
+.tc-wa svg { width: 27px; height: 27px; fill: #fff; }
+.tc.playing .tc-text, .tc.playing .tc-shade { display: none; }
+
+
+.room-head { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: #888; margin: 18px 0 8px; }
+.room-card { display: flex; align-items: center; gap: 14px; width: 100%; background: white; border: none; border-radius: 18px; padding: 14px 16px; margin-bottom: 10px; text-align: left; box-shadow: 0 2px 10px rgba(20,20,40,.06); }
+.room-ico { width: 48px; height: 48px; border-radius: 14px; background: var(--primary-light); display: grid; place-items: center; font-size: 24px; flex-shrink: 0; }
+.room-ico.big { width: 72px; height: 72px; font-size: 36px; border-radius: 22px; margin: 0 auto; }
+.room-info { flex: 1; min-width: 0; }
+.room-info b { display: block; font-size: 16px; }
+.room-info span { font-size: 13px; color: #888; }
+.room-pill { font-size: 12px; font-weight: 700; padding: 6px 12px; border-radius: 999px; background: #eee; color: #666; white-space: nowrap; }
+.room-pill.on { background: #dff7e6; color: #1b8a45; }
+.room-note { text-align: center; color: #999; font-size: 13px; margin: 16px 0; }
+.room-empty { text-align: center; padding: 40px 10px; }
+.room-empty p { color: #666; margin: 12px 0 18px; }
+.room-hero { text-align: center; padding: 10px 0 6px; }
+.room-hero h2 { margin: 12px 0 2px; }
+.room-hero p { margin: 0; color: #888; }
+.room-banner { background: #f0eefc; color: var(--primary); border-radius: 14px; padding: 12px 14px; font-size: 14px; margin-top: 14px; text-align: center; }
+.room-banner.on { background: #dff7e6; color: #1b8a45; }
+.room-members { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.room-member { background: white; border: none; border-radius: 16px; padding: 14px 6px; display: flex; flex-direction: column; align-items: center; gap: 4px; box-shadow: 0 2px 10px rgba(20,20,40,.06); min-width: 0; }
+.room-member b { font-size: 13px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.room-member b em { font-style: normal; color: var(--primary); font-weight: 600; }
+.room-member > span:not(.avatar) { font-size: 11px; color: #888; }
+
 .nav .nav-plus {
   flex: 0 0 68px;
   padding: 0 0 6px;
@@ -2075,6 +2123,12 @@ html.no-splash #splash {
   </div>
 
   
+  <button class="business-card" onclick="openBusiness()">
+    <div class="biz-icon">💰</div>
+    <div style="flex:1"><b>Business<span class="pro-badge">PRO</span></b><span>Income, expenses & monthly totals</span></div>
+    <div style="color:#888; font-size:22px">›</div>
+  </button>
+
   <div id="syncStatusHome"></div>
   <div id="installNudge"></div>
   <div id="backupNudge"></div>
@@ -2438,6 +2492,18 @@ html.no-splash #splash {
 </section>
 
 
+<!-- COMMUNITY -->
+<section id="community" class="screen">
+  <div class="top"><h2>Community</h2></div>
+  <p class="muted" style="margin:0 0 14px">People who share your skill or your place join automatically. A community opens once five people have joined.</p>
+  <div id="communityList"></div>
+</section>
+
+<section id="room" class="screen">
+  <button class="back" onclick="show('community')">‹ Community</button>
+  <div id="roomContent"></div>
+</section>
+
 <!-- BUSINESS (PRO) -->
 <section id="business" class="screen">
 
@@ -2617,7 +2683,7 @@ html.no-splash #splash {
   <button id="navFeed" class="active" onclick="tapHome()">⌂<br>Home</button>
   <button id="navShop" onclick="show('home')">🏪<br>My shop</button>
   <button id="navPlus" class="nav-plus" onclick="startPost()" aria-label="New post"><span>＋</span></button>
-  <button id="navBusiness" onclick="openBusiness()">💰<br>Business</button>
+  <button id="navCommunity" onclick="openCommunity()">👥<br>Community</button>
   <button id="navMe" onclick="show('me')">👤<br>Profile</button>
 </nav>
 <input id="postMediaInput" type="file" accept="image/*,video/*" style="display:none" onchange="handlePostMedia(event)">
@@ -3138,6 +3204,25 @@ const SW = {
   "Your shop isn't in the directory yet, so only you can see this post.": "Duka lako bado halipo kwenye orodha, kwa hiyo wewe tu ndiye unaona chapisho hili.",
   "Posting…": "Inachapisha…",
   "Sounds": "Sauti",
+  "Community": "Jumuiya",
+  "Your communities": "Jumuiya zako",
+  "{name} community": "Jumuiya ya {name}",
+  "1 member": "Mwanachama 1",
+  "{n} members": "Wanachama {n}",
+  "{n} of 5": "{n} kati ya 5",
+  "Open": "Wazi",
+  "People who share your skill or your place join automatically. A community opens once five people have joined.": "Watu wenye ujuzi au eneo kama lako huingia wenyewe. Jumuiya hufunguka watu watano wanapojiunga.",
+  "Set up your public profile to join communities": "Weka wasifu wako wa umma ili ujiunge na jumuiya",
+  "Set up profile": "Weka wasifu",
+  "Chat rooms and Buy & Sell are coming next.": "Vyumba vya mazungumzo na Nunua & Uza vinakuja hivi karibuni.",
+  "Chat opens in the next update.": "Mazungumzo yatafunguliwa katika sasisho linalofuata.",
+  "{n} of 5 members. A community opens when five people have joined.": "Wanachama {n} kati ya 5. Jumuiya hufunguka watu watano wanapojiunga.",
+  "Invite makers": "Alika mafundi",
+  "Members": "Wanachama",
+  "You": "Wewe",
+  "No published pages yet.": "Bado hakuna kurasa zilizochapishwa.",
+  "Join me on Nyuzi House": "Jiunge nami kwenye Nyuzi House",
+  "‹ Community": "‹ Jumuiya",
 };
 const INSTALL_IOS_SW = "\n      <p><b>Weka kwenye iPhone</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Safari</b><br>\n        2. Gusa kitufe cha <b>Shiriki</b> (mraba wenye mshale)<br>\n        3. Gusa <b>Ongeza kwenye Skrini ya Nyumbani</b><br>\n        4. Gusa <b>Ongeza</b>\n      </p>\n      <p class=\"muted\" style=\"margin-top:10px\">Umeufungua kupitia WhatsApp au Instagram? Gusa kitufe cha ⋯ au dira kisha chagua <b>Fungua kwenye Safari</b> kwanza.</p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
 const INSTALL_ANDROID_SW = "\n      <p><b>Weka kwenye Android</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Chrome</b><br>\n        2. Gusa menyu ya <b>⋮</b> (juu kulia)<br>\n        3. Gusa <b>Sakinisha app</b> au <b>Ongeza kwenye skrini ya mwanzo</b>\n      </p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
@@ -3527,6 +3612,8 @@ function createLocalSupabaseClient(url, anonKey) {
     },
 
     from: queryBuilder,
+
+    rpc(name, args) { return restRequest("POST", "/rest/v1/rpc/" + name, { body: args || {} }); },
 
     storage: {
 
@@ -4565,7 +4652,8 @@ function show(screen) {
     explore: "navFeed", makerProfile: "navFeed",
     home: "navShop", customers: "navShop", profile: "navShop", measurements: "navShop",
     newCustomer: "navShop", orders: "navShop", newOrder: "navShop",
-    business: "navBusiness", newExpense: "navBusiness", newIncome: "navBusiness",
+    business: "navShop", newExpense: "navShop", newIncome: "navShop",
+    community: "navCommunity", room: "navCommunity",
     me: "navMe", myProfile: "navMe", settings: "navMe",
   };
 
@@ -6372,11 +6460,12 @@ function renderMakerProfile(p, posts) {
 function closeMakerProfile() {
 
   const toEditor = makerBackTarget === "myProfile";
+  const toRoom = makerBackTarget === "room";
 
-  show(toEditor ? "myProfile" : "explore");
+  show(toEditor ? "myProfile" : toRoom ? "room" : "explore");
 
   // Put the person back where they were
-  const y = toEditor ? editorScrollY : exploreScrollY;
+  const y = toRoom ? 0 : toEditor ? editorScrollY : exploreScrollY;
   requestAnimationFrame(() => window.scrollTo(0, y));
 
 }
@@ -8364,31 +8453,38 @@ function relatedSequence(start) {
 
 }
 
+const WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.890-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>';
+
+// One big card per post, like a feature card: picture fills it, words on top, who it is along the bottom
 function vfArticle(item) {
 
   const { post, profile } = item;
-  const ratio = aspectOf(post).toFixed(3);
 
-  // the small copy shows at once (it is already on the phone); the full picture fades in over it
+  const label = t(profile.craft) + " · " + profile.region;
+  const title = post.caption || profile.shopName;
+  const subtitle = post.caption ? specialtiesLine(profile) : (profile.bio || specialtiesLine(profile));
+  const saved = isSaved(profile.shopId) ? "on" : "";
   const fullLayer = post.type !== "video" && post.thumb ? postImage(post, false, true) : "";
 
-  const media = post.type === "video"
-    ? `<div class="vf-media" style="aspect-ratio:${ratio}" onclick="playVideoHere(this, '${post.id}')">${postImage(post, true)}<span class="play-badge">▶</span></div>`
-    : `<div class="vf-media" style="aspect-ratio:${ratio}">${postImage(post, true)}${fullLayer}</div>`;
-
   return `
-    <article class="vf-post" data-post="${post.id}" data-shop="${profile.shopId}">
-      <header class="vf-head" onclick="vfOpenMaker('${profile.shopId}')">
-        ${avatarHtml(profile, 38)}
-        <div><b>${escapeHtml(profile.shopName)}</b><span>${escapeHtml(t(profile.craft))} · ${escapeHtml(placeText(profile))}</span></div>
-      </header>
-      ${media}
-      <div class="vf-actions">
-        <a class="btn wa-btn" href="https://wa.me/${waNumber(profile.whatsapp)}?text=${encodeURIComponent(t("Hello, I found you on Nyuzi House."))}" target="_blank" rel="noopener">💬 ${t("Message on WhatsApp")}</a>
-        <button class="vf-bm ${isSaved(profile.shopId) ? "on" : ""}" data-save-shop="${profile.shopId}" aria-label="Save" onclick="toggleSaved('${profile.shopId}', event)">${BOOKMARK_SVG}</button>
+    <article class="vf-post tc" data-post="${post.id}" data-shop="${profile.shopId}" onclick="vfOpenMaker('${profile.shopId}')">
+      <div class="vf-media tc-media">
+        ${postImage(post, true)}${fullLayer}
+        <div class="tc-shade"></div>
+        ${post.type === "video" ? `<button class="tc-play" aria-label="Play" onclick="playVideoHere(this, '${post.id}', event)">▶</button>` : ""}
+        <button class="vf-bm tc-bm ${saved}" data-save-shop="${profile.shopId}" aria-label="Save" onclick="toggleSaved('${profile.shopId}', event)">${BOOKMARK_SVG}</button>
       </div>
-      ${post.caption ? `<p class="vf-caption"><b>${escapeHtml(profile.shopName)}</b> ${escapeHtml(post.caption)}</p>` : ""}
-      <div class="vf-time">${timeAgo(post.createdAt)}</div>
+      <div class="tc-text">
+        <div class="tc-label">${escapeHtml(label)}</div>
+        <h3 class="tc-title">${escapeHtml(title)}</h3>
+        <p class="tc-sub">${escapeHtml(subtitle)}</p>
+        <small class="tc-time">${timeAgo(post.createdAt)}</small>
+      </div>
+      <div class="tc-foot">
+        ${avatarHtml(profile, 52)}
+        <div class="tc-who"><b>${escapeHtml(profile.shopName)}</b><span>${escapeHtml(placeText(profile))} · ${escapeHtml(specialtiesLine(profile))}</span></div>
+        <a class="tc-wa" aria-label="Message on WhatsApp" href="https://wa.me/${waNumber(profile.whatsapp)}?text=${encodeURIComponent(t("Hello, I found you on Nyuzi House."))}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${WA_SVG}</a>
+      </div>
     </article>
   `;
 
@@ -8412,13 +8508,18 @@ function toggleSaved(shopId, event) {
 
 }
 
-function playVideoHere(el, postId) {
+function playVideoHere(button, postId, event) {
+
+  if (event) event.stopPropagation();
 
   const item = vfItems.find(x => x.post.id === postId);
   if (!item) return;
 
-  el.removeAttribute("onclick");
-  el.innerHTML = `<video src="${escapeAttr(publicPhotoUrl(item.post.path))}" controls playsinline autoplay preload="metadata"></video>`;
+  const card = button.closest(".tc");
+  const media = button.closest(".tc-media");
+
+  card.classList.add("playing");
+  media.innerHTML = `<video src="${escapeAttr(publicPhotoUrl(item.post.path))}" controls playsinline autoplay preload="metadata" onclick="event.stopPropagation()"></video>`;
 
 }
 
@@ -8864,6 +8965,211 @@ function formatBusinessMonthLabel(offset) {
   return businessMonthDate(offset).toLocaleDateString(dateLocale(), { month: "long", year: "numeric" });
 
 }
+
+/* ---------- Community: rooms by skill and by place ---------- */
+
+const COMMUNITY_MIN = 5;
+let communityCounts = { craft: {}, region: {} };
+let communityLoaded = false;
+let currentRoomIndex = 0;
+
+// Everyone is placed automatically: one room for their skill, one for their region
+function myRooms() {
+
+  const p = database.publicProfile;
+  const rooms = [];
+
+  if (!p) return rooms;
+
+  if (p.craft && p.craft !== "Other" && SPECIALTIES[p.craft]) rooms.push({ kind: "craft", key: p.craft });
+  if (p.region) rooms.push({ kind: "region", key: p.region });
+
+  return rooms;
+
+}
+
+function roomName(room) {
+
+  return t("{name} community", { name: room.kind === "craft" ? t(room.key) : room.key });
+
+}
+
+function roomIcon(room) {
+
+  return room.kind === "craft" ? (CRAFT_ICONS[room.key] || "✨") : "📍";
+
+}
+
+function roomMembers(room) {
+
+  return exploreData.filter(p => room.kind === "craft" ? p.craft === room.key : p.region === room.key);
+
+}
+
+function roomCount(room) {
+
+  return (communityCounts[room.kind] || {})[room.key] || 0;
+
+}
+
+// The count includes people who have not published their page; if the server cannot tell us, we count the published ones
+async function loadCommunityCounts() {
+
+  if (!exploreData.length) { try { await loadExplore({ quiet: true }); } catch (e) {} }
+
+  const counts = { craft: {}, region: {} };
+  let fromServer = false;
+
+  try {
+
+    const { data, error } = await sb.rpc("community_counts", {});
+
+    if (!error && Array.isArray(data)) {
+      fromServer = true;
+      data.forEach(row => { (counts[row.kind] = counts[row.kind] || {})[row.key] = Number(row.members); });
+    }
+
+  } catch (e) {}
+
+  if (!fromServer) {
+
+    exploreData.forEach(p => {
+      if (p.craft) counts.craft[p.craft] = (counts.craft[p.craft] || 0) + 1;
+      if (p.region) counts.region[p.region] = (counts.region[p.region] || 0) + 1;
+    });
+
+    // you always count in your own rooms, published or not
+    const mine = database.publicProfile;
+
+    if (mine && !exploreData.some(p => p.shopId === (currentSession && currentSession.user.id))) {
+      if (mine.craft) counts.craft[mine.craft] = (counts.craft[mine.craft] || 0) + 1;
+      if (mine.region) counts.region[mine.region] = (counts.region[mine.region] || 0) + 1;
+    }
+
+  }
+
+  communityCounts = counts;
+  communityLoaded = true;
+
+}
+
+function membersText(n) {
+
+  return n === 1 ? t("1 member") : t("{n} members", { n });
+
+}
+
+function renderCommunity() {
+
+  const box = document.getElementById("communityList");
+  const rooms = myRooms();
+
+  if (!rooms.length) {
+
+    box.innerHTML = `
+      <div class="room-empty">
+        <div style="font-size:38px">👥</div>
+        <p>${t("Set up your public profile to join communities")}</p>
+        <button class="btn" onclick="show('myProfile')">${t("Set up profile")}</button>
+      </div>`;
+
+    return;
+
+  }
+
+  box.innerHTML = `<h3 class="room-head">${t("Your communities")}</h3>` + rooms.map((room, i) => {
+
+    const n = roomCount(room);
+    const open = n >= COMMUNITY_MIN;
+
+    return `
+      <button class="room-card" onclick="openRoom(${i})">
+        <span class="room-ico">${roomIcon(room)}</span>
+        <span class="room-info"><b>${escapeHtml(roomName(room))}</b><span>${communityLoaded ? membersText(n) : "…"}</span></span>
+        <span class="room-pill ${open ? "on" : ""}">${!communityLoaded ? "" : open ? t("Open") : t("{n} of 5", { n })}</span>
+      </button>`;
+
+  }).join("") + `<p class="room-note">${t("Chat rooms and Buy & Sell are coming next.")}</p>`;
+
+}
+
+async function openCommunity() {
+
+  renderCommunity();
+  show("community");
+  window.scrollTo(0, 0);
+
+  await loadCommunityCounts();
+
+  if (document.querySelector("#community.active")) renderCommunity();
+
+}
+
+function openRoom(i) {
+
+  currentRoomIndex = i;
+  renderRoom();
+  show("room");
+  window.scrollTo(0, 0);
+
+}
+
+function renderRoom() {
+
+  const room = myRooms()[currentRoomIndex];
+  const box = document.getElementById("roomContent");
+
+  if (!room) { box.innerHTML = ""; return; }
+
+  const n = roomCount(room);
+  const open = n >= COMMUNITY_MIN;
+  const members = roomMembers(room);
+  const me = currentSession && currentSession.user.id;
+
+  const status = open
+    ? `<div class="room-banner on">${t("Chat opens in the next update.")}</div>`
+    : `<div class="room-banner">${t("{n} of 5 members. A community opens when five people have joined.", { n })}</div>`;
+
+  const invite = open ? "" : `<button class="btn" style="margin:14px 0" onclick="inviteMakers()">${t("Invite makers")}</button>`;
+
+  box.innerHTML = `
+    <div class="room-hero">
+      <span class="room-ico big">${roomIcon(room)}</span>
+      <h2>${escapeHtml(roomName(room))}</h2>
+      <p>${membersText(n)}</p>
+    </div>
+    ${status}
+    ${invite}
+    <h3 class="room-head">${t("Members")}</h3>
+    <div class="room-members">
+      ${members.map(m => `
+        <button class="room-member" onclick="openMemberFromRoom('${m.shopId}')">
+          ${avatarHtml(m, 56)}
+          <b>${escapeHtml(m.shopName)}${m.shopId === me ? ` <em>${t("You")}</em>` : ""}</b>
+          <span>${escapeHtml(t(m.craft))}</span>
+        </button>`).join("") || `<p class="room-note">${t("No published pages yet.")}</p>`}
+    </div>`;
+
+}
+
+function openMemberFromRoom(shopId) {
+
+  openMakerProfile(shopId);
+  makerBackTarget = "room";
+
+}
+
+function inviteMakers() {
+
+  const url = location.href.split(/[?#]/)[0];
+  const text = t("Join me on Nyuzi House");
+
+  if (navigator.share) { navigator.share({ title: text, text, url }).catch(() => {}); return; }
+
+  try { navigator.clipboard.writeText(url); showToast(t("Link copied")); } catch (e) {}
+
+}
+
 
 function openBusiness() {
 
