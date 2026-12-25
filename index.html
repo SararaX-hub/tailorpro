@@ -898,11 +898,12 @@ body.in-chat .nav { display: none; }
 .chat-new { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + var(--kb, 0px)); z-index: 6; border: none; background: var(--primary); color: #fff; border-radius: 999px; padding: 8px 14px; font-size: 13px; box-shadow: 0 4px 14px rgba(0,0,0,.25); display: none; }
 .chat-new.show { display: block; }
 .chat-compose { display: none; position: fixed; left: 0; right: 0; bottom: var(--kb, 0px); z-index: 9; align-items: flex-end; gap: 10px; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(255,255,255,.96); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-top: 1px solid #eee; }
-body.in-chat .chat-compose { display: flex; }
+body.in-chat .chat-compose { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+.chat-compose-row { display: flex; align-items: flex-end; gap: 10px; }
 .chat-compose textarea { flex: 1; resize: none; border: 1px solid #ddd; border-radius: 20px; padding: 10px 14px; font: inherit; font-size: 16px; line-height: 1.3; max-height: 120px; background: #fff; }
 .chat-compose textarea:focus { outline: none; border-color: var(--primary); }
-.chat-compose button { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
-.chat-compose button svg { width: 22px; height: 22px; fill: #fff; margin-left: 2px; }
+.chat-compose-row > button { width: 44px; height: 44px; border-radius: 50%; border: none; background: var(--primary); display: grid; place-items: center; flex-shrink: 0; }
+.chat-compose-row > button svg { width: 22px; height: 22px; fill: #fff; margin-left: 2px; }
 .sheet-actions { display: flex; flex-direction: column; gap: 10px; }
 
 .room-head { font-size: 13px; text-transform: uppercase; letter-spacing: .6px; color: #888; margin: 18px 0 8px; }
@@ -2091,6 +2092,46 @@ h3 { letter-spacing: -0.02em; }
 .onboarding-screen .onboarding-field input, .onboarding-screen .onboarding-field select { border: none; }
 .onboarding-screen .onboarding-field input:focus, .onboarding-screen .onboarding-field select:focus { box-shadow: 0 0 0 4px rgba(255,255,255,.35); }
 
+
+/* ---- chat part 2 ---- */
+.chat-more { border: none; background: none; font-size: 26px; line-height: 1; color: var(--ink-2); padding: 0 10px 6px; }
+.room-ico.sm.plain { background: none; width: 38px; height: 38px; }
+.chat-replybar { display: flex; align-items: center; gap: 10px; background: var(--primary-light); border-left: 4px solid var(--primary); border-radius: 12px; padding: 8px 8px 8px 12px; }
+.chat-replybar[hidden], .chat-mentions[hidden] { display: none; }
+.rb-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.rb-main b { font-size: 12.5px; color: var(--primary); }
+.rb-main span { font-size: 13.5px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-replybar button { border: none; background: none; width: auto; height: auto; color: var(--ink-3); font-size: 16px; padding: 4px 8px; }
+.chat-mentions { display: flex; flex-direction: column; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-md); overflow: hidden; }
+.chat-mentions button { display: flex; align-items: center; gap: 10px; width: 100%; height: auto; border: none; border-top: 1px solid var(--line); border-radius: 0; background: #fff; padding: 9px 14px; text-align: left; color: var(--ink); }
+.chat-mentions button:first-child { border-top: none; }
+.chat-mentions b { font-size: 15px; font-weight: 600; }
+.msg { position: relative; touch-action: pan-y; }
+.swipe-ico { position: absolute; left: 6px; top: 50%; transform: translateY(-50%) scale(.6); opacity: 0; font-size: 20px; color: var(--primary); transition: opacity .15s, transform .15s; }
+.msg.armed .swipe-ico { opacity: 1; transform: translateY(-50%) scale(1); }
+.msg.flash .bubble { animation: flashBubble 1.4s ease; }
+@keyframes flashBubble { 0%, 60% { box-shadow: 0 0 0 3px rgba(108,76,224,.55); } 100% { box-shadow: 0 1px 4px rgba(20,20,40,.08); } }
+.quote { border-left: 3px solid var(--primary); background: rgba(108,76,224,.08); border-radius: 8px; padding: 5px 8px; margin: 0 0 6px; cursor: pointer; }
+.quote b { display: block; font-size: 12px; color: var(--primary); }
+.quote span { display: block; font-size: 13px; color: var(--ink-2); max-height: 2.7em; overflow: hidden; }
+.msg.me .quote { background: rgba(255,255,255,.18); border-left-color: #fff; }
+.msg.me .quote b, .msg.me .quote span { color: #fff; }
+.at { color: var(--primary); font-weight: 700; }
+.msg.me .at { color: #fff; background: rgba(255,255,255,.22); border-radius: 5px; padding: 0 3px; }
+.bubble.to-me { box-shadow: 0 0 0 2px rgba(108,76,224,.35), 0 1px 4px rgba(20,20,40,.08); }
+.msg-btn { display: grid; place-items: center; width: 52px; height: 52px; border: none; border-radius: 16px; background: var(--primary-light); color: var(--primary); flex-shrink: 0; }
+.msg-btn .ic { width: 24px; height: 24px; }
+.chat-rows .chat-row { padding: 12px 16px; }
+.chat-rows .chat-row .avatar { flex-shrink: 0; }
+.chat-rows .room-ico { width: 46px; height: 46px; font-size: 22px; border-radius: 15px; flex-shrink: 0; }
+.chat-rows .lr-main small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+.chat-row-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 5px; flex-shrink: 0; }
+.chat-row-meta em { font-style: normal; font-size: 12px; color: var(--ink-3); }
+.at-badge { background: var(--primary); color: #fff; font-size: 11px; font-weight: 800; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; }
+.chat-row-meta i.dot { margin: 0; }
+.blocked-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
+.blocked-row .btn { width: auto; padding: 8px 14px; font-size: 14px; }
+
 </style>
 </head>
 
@@ -2607,6 +2648,7 @@ h3 { letter-spacing: -0.02em; }
   <h3 class="sec-head">Settings</h3>
   <div class="list-group">
     <button class="lrow" onclick="show('settings')"><span class="lr-ic"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span class="lr-main"><b>Settings</b></span><span class="lr-chev">›</span></button>
+    <button class="lrow" onclick="openBlocked()"><span class="lr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800"/></svg></span><span class="lr-main"><b>Blocked makers</b></span><span class="lr-chev">›</span></button>
     <div class="lrow static"><span class="lr-ic"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.700 3.800 5.700 3.800 9s-1.300 6.300-3.800 9c-2.500-2.700-3.800-5.700-3.800-9s1.300-6.300 3.800-9z"/></svg></span><span class="lr-main"><b>Language</b></span><div class="lang-switch" data-no-i18n><button data-lang="en" onclick="setLanguage('en')">EN</button><button data-lang="sw" onclick="setLanguage('sw')">SW</button></div></div>
     <div class="lrow static"><span class="lr-ic"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></span><span class="lr-main"><b>Sounds</b></span><label class="switch"><input type="checkbox" id="soundToggle" onchange="setSound(this.checked)"><span class="slider"></span></label></div>
   </div>
@@ -2699,10 +2741,11 @@ h3 { letter-spacing: -0.02em; }
 <section id="room" class="screen chat-screen">
   <div class="chat-top">
     <button class="chat-back" onclick="leaveChat()" aria-label="Back">‹</button>
-    <button class="chat-title" onclick="openRoomInfo(chatState.room)">
+    <button class="chat-title" onclick="chatTitleTap()">
       <span class="room-ico sm" id="chatIcon"></span>
       <span class="chat-title-text"><b id="chatName"></b><small id="chatSub"></small></span>
     </button>
+    <button class="chat-more" id="chatMore" onclick="openChatMore()" aria-label="More" style="display:none">⋯</button>
   </div>
   <div class="chat-note" id="chatNote"></div>
   <div class="chat-list" id="chatList"></div>
@@ -2889,8 +2932,15 @@ h3 { letter-spacing: -0.02em; }
 
 
 <div class="chat-compose" id="chatCompose">
-  <textarea id="chatInput" rows="1" maxlength="500" placeholder="Message…" enterkeyhint="send" aria-label="Message"></textarea>
-  <button id="chatSend" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10.1 15 12 3.3 13.9z"/></svg></button>
+  <div class="chat-mentions" id="chatMentions" hidden></div>
+  <div class="chat-replybar" id="chatReplyBar" hidden>
+    <div class="rb-main"><b id="rbName"></b><span id="rbText"></span></div>
+    <button type="button" onclick="cancelReply()" aria-label="Cancel reply">✕</button>
+  </div>
+  <div class="chat-compose-row">
+    <textarea id="chatInput" rows="1" maxlength="500" placeholder="Message…" enterkeyhint="send" aria-label="Message"></textarea>
+    <button id="chatSend" onclick="sendChat()" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.4 20.4 21 12 3.4 3.6 3.3 10.1 15 12 3.3 13.9z"/></svg></button>
+  </div>
 </div>
 
 <!-- NAVIGATION -->
@@ -3468,6 +3518,20 @@ const SW = {
   "Open My shop": "Fungua Duka langu",
   "Search customers, measurements and more": "Tafuta wateja, vipimo na zaidi",
   "Your page is hidden. Turn it on in Edit profile to share it.": "Ukurasa wako umefichwa. Uwashe katika Hariri wasifu ili uushiriki.",
+  "Chats": "Mazungumzo",
+  "No conversations yet. Say hello in a community, or message a maker from their page.": "Bado hakuna mazungumzo. Salimia katika jumuiya, au mtumie fundi ujumbe kutoka ukurasa wake.",
+  "Reply": "Jibu",
+  "Private chat": "Mazungumzo ya faragha",
+  "Only you two can see this chat. Be respectful.": "Ni nyinyi wawili tu mnaoweza kuona mazungumzo haya. Kuweni na heshima.",
+  "Message": "Ujumbe",
+  "Block {name}": "Zuia {name}",
+  "Blocked": "Imezuiwa",
+  "Blocked makers": "Mafundi uliowazuia",
+  "Unblock": "Ondoa kizuizi",
+  "Unblocked": "Kizuizi kimeondolewa",
+  "You have not blocked anyone.": "Hujamzuia mtu yeyote.",
+  "Could not block right now. Check your connection.": "Imeshindikana kuzuia sasa. Angalia mtandao.",
+  "That message is further back.": "Ujumbe huo uko nyuma zaidi.",
 };
 const INSTALL_IOS_SW = "\n      <p><b>Weka kwenye iPhone</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Safari</b><br>\n        2. Gusa kitufe cha <b>Shiriki</b> (mraba wenye mshale)<br>\n        3. Gusa <b>Ongeza kwenye Skrini ya Nyumbani</b><br>\n        4. Gusa <b>Ongeza</b>\n      </p>\n      <p class=\"muted\" style=\"margin-top:10px\">Umeufungua kupitia WhatsApp au Instagram? Gusa kitufe cha ⋯ au dira kisha chagua <b>Fungua kwenye Safari</b> kwanza.</p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
 const INSTALL_ANDROID_SW = "\n      <p><b>Weka kwenye Android</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Chrome</b><br>\n        2. Gusa menyu ya <b>⋮</b> (juu kulia)<br>\n        3. Gusa <b>Sakinisha app</b> au <b>Ongeza kwenye skrini ya mwanzo</b>\n      </p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
@@ -6702,6 +6766,7 @@ function renderMakerProfile(p, posts) {
 
     <div class="maker-actions">
       <a class="btn wa-btn" href="https://wa.me/${waNumber(p.whatsapp)}?text=${greeting}" target="_blank" rel="noopener">💬 ${t("Message on WhatsApp")}</a>
+      ${dmButton(p)}
       <a class="call-btn" aria-label="Call" href="tel:${escapeAttr(p.whatsapp)}">📞</a>
     </div>
   `;
@@ -9205,6 +9270,8 @@ const CHAT_POLL_MS = 3000;
 let communityCounts = { craft: {}, region: {} };
 let communityLoaded = false;
 let chatLatest = {};
+let chatOverview = [];
+const chatPeers = {};
 let chatState = null;
 let chatTimer = null;
 let chatDotTimer = null;
@@ -9234,9 +9301,26 @@ function allRooms() {
 
 function roomName(room) {
 
+  if (room.kind === "dm") return room.peer.shopName;
   if (room.kind === "buysell") return t("Buy & Sell");
 
   return t("{name} community", { name: room.kind === "craft" ? t(room.key) : room.key });
+
+}
+
+function peerInfo(id) {
+
+  const p = exploreData.find(x => x.shopId === id) || chatPeers[id] || {};
+
+  return { shopId: id, shopName: p.shopName || t("Maker"), avatar: p.avatar || null };
+
+}
+
+function dmRoom(peerId, backTo) {
+
+  const ids = [myId(), peerId].sort();
+
+  return { kind: "dm", key: peerId, id: "dm:" + ids[0] + ":" + ids[1], peer: peerInfo(peerId), backTo: backTo || "community" };
 
 }
 
@@ -9262,7 +9346,7 @@ function roomCount(room) {
 
 function roomIsOpen(room) {
 
-  return room.kind === "buysell" || roomCount(room) >= COMMUNITY_MIN;
+  return room.kind === "buysell" || room.kind === "dm" || roomCount(room) >= COMMUNITY_MIN;
 
 }
 
@@ -9349,11 +9433,23 @@ function roomUnread(roomId) {
 
 }
 
+function roomMentioned(roomId) {
+
+  const latest = chatLatest[roomId];
+
+  if (!latest || !latest.mentionAt) return false;
+
+  const read = readMap()[roomId];
+
+  return !read || new Date(latest.mentionAt) > new Date(read);
+
+}
+
 function updateChatDot() {
 
   const nav = document.getElementById("navCommunity");
 
-  if (nav) nav.classList.toggle("has-dot", allRooms().some(room => roomUnread(room.id)));
+  if (nav) nav.classList.toggle("has-dot", Object.keys(chatLatest).some(roomUnread));
 
   if (document.querySelector("#community.active")) renderCommunity();
 
@@ -9363,16 +9459,32 @@ async function refreshChatDot() {
 
   if (!currentSession || !database.publicProfile || document.hidden) return;
 
+  let rows = null;
+
   try {
 
-    const { data, error } = await sb.rpc("community_latest", {});
+    const first = await sb.rpc("chat_overview", {});
 
-    if (!error && Array.isArray(data)) {
-      chatLatest = {};
-      data.forEach(row => { chatLatest[row.room] = { at: row.last_at, author: row.last_author }; });
+    if (!first.error && Array.isArray(first.data)) rows = first.data;
+
+    if (!rows) {
+      const second = await sb.rpc("community_latest", {});
+      if (!second.error && Array.isArray(second.data)) rows = second.data;
     }
 
   } catch (e) {}
+
+  if (rows) {
+
+    chatOverview = rows;
+    chatLatest = {};
+
+    rows.forEach(row => {
+      chatLatest[row.room] = { at: row.last_at, author: row.last_author, mentionAt: row.mention_at || null };
+      if (row.peer_id) chatPeers[row.peer_id] = { shopName: row.peer_name, avatar: row.peer_avatar };
+    });
+
+  }
 
   updateChatDot();
 
@@ -9390,6 +9502,63 @@ function startChatDot() {
 }
 
 /* ----- the list of rooms ----- */
+
+function shortTime(iso) {
+
+  const d = new Date(iso);
+
+  if (d.toDateString() === new Date().toDateString()) return clockTime(iso);
+  if (d.toDateString() === new Date(Date.now() - 86400000).toDateString()) return t("Yesterday");
+
+  return d.toLocaleDateString(undefined, { day: "numeric", month: "short" });
+
+}
+
+function renderChatList() {
+
+  const rows = chatOverview.filter(r => r.last_at);
+  const head = `<h3 class="room-head">${t("Chats")}</h3>`;
+
+  if (!rows.length) return head + `<p class="room-note">${t("No conversations yet. Say hello in a community, or message a maker from their page.")}</p>`;
+
+  const me = myId();
+
+  return head + `<div class="list-group chat-rows">` + rows.map(r => {
+
+    const dm = r.room.startsWith("dm:");
+    const peer = dm ? { shopName: r.peer_name || t("Maker"), avatar: r.peer_avatar } : null;
+    const room = dm ? null : allRooms().find(x => x.id === r.room);
+    const title = dm ? peer.shopName : room ? roomName(room) : r.room;
+    const lead = dm ? avatarHtml(peer, 46) : `<span class="room-ico g-${room ? room.kind : "craft"}">${room ? roomIcon(room) : "💬"}</span>`;
+    const preview = (r.last_author === me ? t("You") + ": " : dm ? "" : (r.last_name || "") + ": ") + (r.last_body || "");
+    const unread = roomUnread(r.room);
+    const badge = unread && roomMentioned(r.room) ? `<span class="at-badge">@</span>` : "";
+
+    return `
+      <button class="lrow chat-row" data-room="${escapeAttr(r.room)}" onclick="openChatRow(this)">
+        ${lead}
+        <span class="lr-main"><b>${escapeHtml(title)}</b><small>${escapeHtml(preview)}</small></span>
+        <span class="chat-row-meta"><em>${shortTime(r.last_at)}</em>${badge}${unread ? '<i class="dot"></i>' : ""}</span>
+      </button>`;
+
+  }).join("") + `</div>`;
+
+}
+
+function openChatRow(el) {
+
+  const id = el.dataset.room;
+
+  if (id.startsWith("dm:")) {
+    openChat(dmRoom(id.split(":").slice(1).find(x => x !== myId())));
+    return;
+  }
+
+  const room = allRooms().find(r => r.id === id);
+
+  if (room) openChat(room);
+
+}
 
 function renderCommunity() {
 
@@ -9425,7 +9594,7 @@ function renderCommunity() {
         <span class="room-pill ${open ? "on" : ""}">${pill}</span>
       </button>`;
 
-  }).join("");
+  }).join("") + renderChatList();
 
 }
 
@@ -9529,6 +9698,7 @@ function chatMessage(row) {
   return {
     id: row.id, room: row.room, authorId: row.author_id, authorName: row.author_name || t("Maker"),
     authorAvatar: row.author_avatar || null, body: row.body || "", createdAt: row.created_at, deleted: !!row.deleted,
+    replyTo: row.reply_to || null, replyName: row.reply_name || null, replyText: row.reply_text || null, mentions: row.mentions || [],
   };
 
 }
@@ -9536,16 +9706,26 @@ function chatMessage(row) {
 async function openChat(room) {
 
   if (!chatState || chatState.room.id !== room.id) {
-    chatState = { room, messages: [], hasMore: false, busy: false, lastSendAt: 0, polls: 0, sig: "", offline: false, loaded: false };
+    chatState = { room, messages: [], hasMore: false, busy: false, lastSendAt: 0, polls: 0, sig: "", offline: false, loaded: false, replyTo: null, mentions: new Map() };
+  } else {
+    chatState.room = room;
   }
 
-  document.getElementById("chatIcon").textContent = roomIcon(room);
-  document.getElementById("chatName").textContent = roomName(room);
-  document.getElementById("chatSub").textContent = room.kind === "buysell" ? t("Open to all makers") : membersText(roomCount(room));
-  document.getElementById("chatNote").textContent = room.kind === "buysell"
-    ? t("Never send money before you see the item. Meet in a public place. Report scams.")
-    : t("Be kind and keep it about the craft. Report anything that feels wrong.");
+  const dm = room.kind === "dm";
+  const icon = document.getElementById("chatIcon");
 
+  icon.innerHTML = dm ? avatarHtml(room.peer, 38) : roomIcon(room);
+  icon.classList.toggle("plain", dm);
+  document.getElementById("chatName").textContent = roomName(room);
+  document.getElementById("chatSub").textContent = dm ? t("Private chat") : room.kind === "buysell" ? t("Open to all makers") : membersText(roomCount(room));
+  document.getElementById("chatMore").style.display = dm ? "" : "none";
+  document.getElementById("chatNote").textContent = dm
+    ? t("Only you two can see this chat. Be respectful.")
+    : room.kind === "buysell"
+      ? t("Never send money before you see the item. Meet in a public place. Report scams.")
+      : t("Be kind and keep it about the craft. Report anything that feels wrong.");
+
+  cancelReply();
   show("room");
   renderChat(true);
 
@@ -9553,10 +9733,23 @@ async function openChat(room) {
 
 }
 
+function chatTitleTap() {
+
+  if (!chatState) return;
+
+  if (chatState.room.kind === "dm") openChatAuthor(chatState.room.key); else openRoomInfo(chatState.room);
+
+}
+
 function leaveChat() {
+
+  const back = chatState && chatState.room.backTo;
+
+  if (back === "makerProfile") { show("makerProfile"); return; }
 
   show("community");
   renderCommunity();
+  refreshChatDot();
 
 }
 
@@ -9762,6 +9955,37 @@ function clockTime(iso) {
 
 }
 
+function mentionName(id) {
+
+  const p = exploreData.find(x => x.shopId === id);
+
+  if (p) return p.shopName;
+
+  if (id === myId() && database.publicProfile) return database.publicProfile.shopName;
+
+  const fromMessage = chatState && chatState.messages.find(x => x.authorId === id);
+
+  if (fromMessage) return fromMessage.authorName;
+
+  return chatPeers[id] ? chatPeers[id].shopName : null;
+
+}
+
+function formatBody(m) {
+
+  let html = escapeHtml(m.body);
+
+  (m.mentions || []).forEach(id => {
+    const name = mentionName(id);
+    if (!name) return;
+    const token = "@" + escapeHtml(name);
+    html = html.split(token).join(`<span class="at">${token}</span>`);
+  });
+
+  return html;
+
+}
+
 function renderChat(stick) {
 
   const state = chatState;
@@ -9788,18 +10012,25 @@ function renderChat(stick) {
     const mine = m.authorId === me;
     const prev = state.messages[i - 1];
     const sameAuthor = prev && prev.authorId === m.authorId && dayLabel(prev.createdAt) === day;
+    const toMe = !mine && (m.mentions || []).includes(me);
 
     const body = m.deleted
       ? `<i class="chat-gone">${t("Message deleted")}</i>`
-      : `<span class="chat-text">${escapeHtml(m.body)}</span>`;
+      : `<span class="chat-text">${formatBody(m)}</span>`;
+
+    const quote = m.replyTo && !m.deleted
+      ? `<div class="quote" onclick="event.stopPropagation(); jumpToMessage('${m.replyTo}')"><b>${escapeHtml(m.replyName || t("Maker"))}</b><span>${m.replyText ? escapeHtml(m.replyText) : `<i>${t("Message deleted")}</i>`}</span></div>`
+      : "";
 
     const status = m.failed ? `<span class="chat-state bad">${t("Not sent")} ⟳</span>` : m.pending ? `<span class="chat-state">⏱</span>` : "";
 
     html += `
       <div class="msg ${mine ? "me" : ""} ${sameAuthor ? "same" : ""}" data-msg="${m.id}">
+        <span class="swipe-ico" aria-hidden="true">↩</span>
         ${mine ? "" : `<button class="msg-av" onclick="openChatAuthor('${m.authorId}')">${sameAuthor ? "" : avatarHtml({ shopName: m.authorName, avatar: m.authorAvatar }, 32)}</button>`}
-        <div class="bubble" onclick="openChatActions('${m.id}')">
-          ${mine || sameAuthor ? "" : `<div class="who" style="color:${hashColor(m.authorName)}">${escapeHtml(m.authorName)}</div>`}
+        <div class="bubble ${toMe ? "to-me" : ""}" onclick="openChatActions('${m.id}')">
+          ${mine || sameAuthor || state.room.kind === "dm" ? "" : `<div class="who" style="color:${hashColor(m.authorName)}">${escapeHtml(m.authorName)}</div>`}
+          ${quote}
           ${body}
           <span class="chat-meta">${status}${clockTime(m.createdAt)}</span>
         </div>
@@ -9836,14 +10067,22 @@ function sendChat() {
   chatState.lastSendAt = Date.now();
 
   const mine = database.publicProfile;
+  const text = body.slice(0, CHAT_MAX);
+  const tagged = [...chatState.mentions].filter(([name]) => text.includes("@" + name)).map(([, id]) => id);
+  const reply = chatState.replyTo;
+
   const msg = {
     id: genId(), room: chatState.room.id, authorId: myId(), authorName: mine.shopName, authorAvatar: mine.avatar,
-    body: body.slice(0, CHAT_MAX), createdAt: new Date().toISOString(), deleted: false, pending: true, misses: 0,
+    body: text, createdAt: new Date().toISOString(), deleted: false, pending: true, misses: 0,
+    replyTo: reply ? reply.id : null, replyName: reply ? reply.name : null, replyText: reply ? reply.text : null, mentions: tagged,
   };
 
   chatState.messages.push(msg);
+  chatState.mentions = new Map();
 
   input.value = "";
+  document.getElementById("chatMentions").hidden = true;
+  cancelReply();
   fitChatInput();
   renderChat(true);
 
@@ -9853,7 +10092,12 @@ function sendChat() {
 
 function queueChatMessage(msg) {
 
-  enqueue({ kind: "upsert", table: "chat_messages", isInsert: true, rowId: msg.id, payload: { id: msg.id, room: msg.room, author_id: msg.authorId, body: msg.body }, optional: true });
+  const payload = { id: msg.id, room: msg.room, author_id: msg.authorId, body: msg.body };
+
+  if (msg.replyTo) payload.reply_to = msg.replyTo;
+  if (msg.mentions && msg.mentions.length) payload.mentions = msg.mentions;
+
+  enqueue({ kind: "upsert", table: "chat_messages", isInsert: true, rowId: msg.id, payload, optional: true });
 
   setTimeout(pollChat, 1200);
 
@@ -9873,13 +10117,155 @@ function openChatActions(id) {
   if (!m || m.deleted) return;
 
   const mine = m.authorId === myId();
+  const reply = `<button class="btn" onclick="closeModal(); startReply('${id}')">${t("Reply")}</button>`;
 
   const buttons = m.failed
     ? `<button class="btn" onclick="retryChat('${id}')">${t("Try again")}</button><button class="btn secondary" onclick="deleteChat('${id}')">${t("Delete message")}</button>`
-    : mine ? `<button class="btn secondary" onclick="deleteChat('${id}')">${t("Delete message")}</button>`
-    : `<button class="btn secondary" onclick="reportChat('${id}')">${t("Report this message")}</button>`;
+    : mine ? `${reply}<button class="btn secondary" onclick="deleteChat('${id}')">${t("Delete message")}</button>`
+    : `${reply}<button class="btn secondary" onclick="reportChat('${id}')">${t("Report this message")}</button>`;
 
   openSheet(`<div class="sheet-actions">${buttons}<button class="btn secondary" onclick="closeModal()">${t("Cancel")}</button></div>`);
+
+}
+
+/* ----- replying, tagging ----- */
+
+function startReply(id) {
+
+  const m = chatState && chatState.messages.find(x => x.id === id);
+
+  if (!m || m.deleted || m.failed) return;
+
+  chatState.replyTo = { id: m.id, name: m.authorName, text: m.body.slice(0, 100) };
+
+  document.getElementById("rbName").textContent = m.authorId === myId() ? t("You") : m.authorName;
+  document.getElementById("rbText").textContent = m.body;
+  document.getElementById("chatReplyBar").hidden = false;
+  document.getElementById("chatInput").focus();
+
+}
+
+function cancelReply() {
+
+  if (chatState) chatState.replyTo = null;
+
+  document.getElementById("chatReplyBar").hidden = true;
+
+}
+
+function jumpToMessage(id) {
+
+  const el = document.querySelector(`#chatList [data-msg="${id}"]`);
+
+  if (!el) { showToast(t("That message is further back.")); return; }
+
+  el.scrollIntoView({ block: "center", behavior: "smooth" });
+  el.classList.add("flash");
+  setTimeout(() => el.classList.remove("flash"), 1500);
+
+}
+
+function updateMentionSuggestions() {
+
+  const box = document.getElementById("chatMentions");
+  const input = document.getElementById("chatInput");
+
+  if (!chatState || chatState.room.kind === "dm") { box.hidden = true; return; }
+
+  const token = input.value.slice(0, input.selectionStart).match(/(^|\s)@([^\s@]*)$/);
+
+  if (!token) { box.hidden = true; return; }
+
+  const q = token[2].toLowerCase();
+  const pool = chatState.room.kind === "buysell" ? exploreData : roomMembers(chatState.room);
+  const list = pool.filter(p => p.shopId !== myId() && p.shopName.toLowerCase().includes(q)).slice(0, 5);
+
+  if (!list.length) { box.hidden = true; return; }
+
+  box.innerHTML = list.map(p => `<button type="button" onmousedown="event.preventDefault()" onclick="pickMention('${p.shopId}')">${avatarHtml(p, 28)}<b>${escapeHtml(p.shopName)}</b></button>`).join("");
+  box.hidden = false;
+
+}
+
+function pickMention(id) {
+
+  const p = exploreData.find(x => x.shopId === id);
+
+  if (!p || !chatState) return;
+
+  const input = document.getElementById("chatInput");
+  const caret = input.selectionStart;
+  const before = input.value.slice(0, caret).replace(/@([^\s@]*)$/, "@" + p.shopName + " ");
+
+  input.value = before + input.value.slice(caret);
+  input.setSelectionRange(before.length, before.length);
+
+  chatState.mentions.set(p.shopName, p.shopId);
+
+  document.getElementById("chatMentions").hidden = true;
+  input.focus();
+  fitChatInput();
+
+}
+
+/* ----- private chats ----- */
+
+function dmButton(p) {
+
+  if (!currentSession || !database.publicProfile || p.shopId === myId() || makerBackTarget === "myProfile") return "";
+
+  return `<button class="msg-btn" aria-label="${t("Message")}" onclick="messageMaker('${p.shopId}')"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20.500l1.400-4.600A8 8 0 1 1 21 12z"/></svg></button>`;
+
+}
+
+function messageMaker(shopId) {
+
+  openChat(dmRoom(shopId, "makerProfile"));
+
+}
+
+function openChatMore() {
+
+  if (!chatState || chatState.room.kind !== "dm") return;
+
+  openSheet(`<div class="sheet-actions"><button class="btn secondary" onclick="blockPeer('${chatState.room.key}')">${t("Block {name}", { name: escapeHtml(roomName(chatState.room)) })}</button><button class="btn secondary" onclick="closeModal()">${t("Cancel")}</button></div>`);
+
+}
+
+async function blockPeer(id) {
+
+  closeModal();
+
+  const { error } = await sb.from("chat_blocks").insert({ blocker: myId(), blocked: id });
+
+  if (error) { showToast(t("Could not block right now. Check your connection.")); return; }
+
+  showToast(t("Blocked"));
+
+  chatState = null;
+  show("community");
+  refreshChatDot();
+
+}
+
+async function openBlocked() {
+
+  const { data, error } = await sb.from("chat_blocks").select("*");
+  const rows = error || !data ? [] : data;
+
+  openSheet(`<div class="sheet-actions"><h3 style="margin:0 0 6px">${t("Blocked makers")}</h3>${rows.length
+    ? rows.map(r => `<div class="blocked-row"><span>${escapeHtml(peerInfo(r.blocked).shopName)}</span><button class="btn secondary" onclick="unblockPeer('${r.blocked}')">${t("Unblock")}</button></div>`).join("")
+    : `<p class="muted">${t("You have not blocked anyone.")}</p>`}<button class="btn secondary" onclick="closeModal()">${t("Close")}</button></div>`);
+
+}
+
+async function unblockPeer(id) {
+
+  await sb.from("chat_blocks").delete().eq("blocked", id);
+
+  closeModal();
+  showToast(t("Unblocked"));
+  refreshChatDot();
 
 }
 
@@ -9962,7 +10348,61 @@ function fitComposer() {
 
   }).observe(room, { attributes: true, attributeFilter: ["class"] });
 
-  input.addEventListener("input", fitChatInput);
+  input.addEventListener("input", () => { fitChatInput(); updateMentionSuggestions(); });
+
+  // swipe a message to the right to reply to it
+  const list = document.getElementById("chatList");
+  let swipe = null;
+
+  list.addEventListener("touchstart", event => {
+
+    const el = event.target.closest(".msg");
+
+    if (!el || event.target.closest(".quote, button")) { swipe = null; return; }
+
+    const touch = event.touches[0];
+
+    swipe = { el, x: touch.clientX, y: touch.clientY, dx: 0, active: false };
+
+  }, { passive: true });
+
+  list.addEventListener("touchmove", event => {
+
+    if (!swipe) return;
+
+    const touch = event.touches[0];
+    const dx = touch.clientX - swipe.x;
+    const dy = touch.clientY - swipe.y;
+
+    if (!swipe.active) {
+      if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { swipe = null; return; }
+      if (dx > 12 && dx > Math.abs(dy) * 1.5) swipe.active = true; else return;
+    }
+
+    swipe.dx = Math.max(0, Math.min(dx, 90));
+    swipe.el.style.transform = `translateX(${swipe.dx}px)`;
+    swipe.el.classList.toggle("armed", swipe.dx > 56);
+
+  }, { passive: true });
+
+  const endSwipe = () => {
+
+    if (!swipe) return;
+
+    const { el, dx, active } = swipe;
+
+    swipe = null;
+    el.style.transition = "transform .2s";
+    el.style.transform = "";
+
+    setTimeout(() => { el.style.transition = ""; el.classList.remove("armed"); }, 220);
+
+    if (active && dx > 56) startReply(el.dataset.msg);
+
+  };
+
+  list.addEventListener("touchend", endSwipe);
+  list.addEventListener("touchcancel", endSwipe);
 
   input.addEventListener("keydown", event => {
 
