@@ -2132,6 +2132,18 @@ h3 { letter-spacing: -0.02em; }
 .blocked-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0; }
 .blocked-row .btn { width: auto; padding: 8px 14px; font-size: 14px; }
 
+
+/* ---- push alerts ---- */
+.push-banner { position: relative; display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, #f4f0ff, #fff); border: 1px solid var(--line); border-radius: 20px; padding: 14px 14px 14px 14px; margin-bottom: 4px; box-shadow: var(--shadow-sm); }
+.pb-ic { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 13px; background: var(--primary); color: #fff; flex-shrink: 0; }
+.pb-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.pb-text b { font-size: 15px; letter-spacing: -0.015em; }
+.pb-text small { color: var(--ink-3); font-size: 12.5px; line-height: 1.3; }
+.push-banner .btn { width: auto; padding: 9px 14px; font-size: 14px; flex-shrink: 0; }
+.pb-x { position: absolute; top: 3px; right: 6px; border: none; background: none; color: #b5b2c8; font-size: 12px; padding: 4px 6px; }
+.guide-steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 10px; color: var(--ink-2); font-size: 15px; line-height: 1.35; }
+#pushHint { max-width: 100%; }
+
 </style>
 </head>
 
@@ -2651,6 +2663,7 @@ h3 { letter-spacing: -0.02em; }
     <button class="lrow" onclick="openBlocked()"><span class="lr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.600 5.600l12.800 12.800"/></svg></span><span class="lr-main"><b>Blocked makers</b></span><span class="lr-chev">›</span></button>
     <div class="lrow static"><span class="lr-ic"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.500 2.700 3.800 5.700 3.800 9s-1.300 6.300-3.800 9c-2.500-2.700-3.800-5.700-3.800-9s1.300-6.300 3.800-9z"/></svg></span><span class="lr-main"><b>Language</b></span><div class="lang-switch" data-no-i18n><button data-lang="en" onclick="setLanguage('en')">EN</button><button data-lang="sw" onclick="setLanguage('sw')">SW</button></div></div>
     <div class="lrow static"><span class="lr-ic"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l5 4V6L7 10z"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/></svg></span><span class="lr-main"><b>Sounds</b></span><label class="switch"><input type="checkbox" id="soundToggle" onchange="setSound(this.checked)"><span class="slider"></span></label></div>
+    <div class="lrow static"><span class="lr-ic"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg></span><span class="lr-main"><b>Notifications</b><small id="pushHint"></small></span><label class="switch"><input type="checkbox" id="pushToggle" onchange="togglePush(this.checked)"><span class="slider"></span></label></div>
   </div>
 
   <button class="btn danger logout-btn" onclick="logout()"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4"/><path d="M16 8l4 4-4 4M20 12H9"/></svg><span>Log out</span></button>
@@ -3532,6 +3545,27 @@ const SW = {
   "You have not blocked anyone.": "Hujamzuia mtu yeyote.",
   "Could not block right now. Check your connection.": "Imeshindikana kuzuia sasa. Angalia mtandao.",
   "That message is further back.": "Ujumbe huo uko nyuma zaidi.",
+  "Notifications": "Arifa",
+  "Alerts for private messages, replies and tags": "Arifa za ujumbe wa faragha, majibu na lebo",
+  "On iPhone, add this app to your Home Screen first.": "Kwenye iPhone, ongeza programu hii kwenye Skrini ya Kwanza kwanza.",
+  "This phone cannot show alerts.": "Simu hii haiwezi kuonyesha arifa.",
+  "Blocked in your phone settings. Allow notifications for this app there.": "Imezuiwa kwenye mipangilio ya simu. Ruhusu arifa za programu hii huko.",
+  "For on-time alerts, set Chrome to 'No battery restrictions'.": "Ili arifa zifike kwa wakati, weka Chrome kwenye 'Hakuna vikwazo vya betri'.",
+  "Alerts are on.": "Arifa zimewashwa.",
+  "Alerts are off.": "Arifa zimezimwa.",
+  "Could not turn on alerts. Check your connection and try again.": "Imeshindikana kuwasha arifa. Angalia mtandao ujaribu tena.",
+  "Alerts are blocked. Allow notifications for this app in your phone settings.": "Arifa zimezuiwa. Ruhusu arifa za programu hii kwenye mipangilio ya simu.",
+  "Don't miss a message": "Usikose ujumbe",
+  "Get an alert for private messages, replies and tags.": "Pata arifa za ujumbe wa faragha, majibu na lebo.",
+  "Turn on": "Washa",
+  "How": "Jinsi",
+  "Get alerts on iPhone": "Pata arifa kwenye iPhone",
+  "Add this app to your Home Screen to get alerts.": "Ongeza programu hii kwenye Skrini ya Kwanza ili upate arifa.",
+  "In Safari, tap the Share button.": "Kwenye Safari, gusa kitufe cha Shiriki.",
+  "Choose Add to Home Screen.": "Chagua Ongeza kwenye Skrini ya Kwanza.",
+  "Open Nyuzi House from your Home Screen.": "Fungua Nyuzi House kutoka Skrini ya Kwanza.",
+  "Come back here and turn on Notifications.": "Rudi hapa uwashe Arifa.",
+  "OK, got it": "Sawa, nimeelewa",
 };
 const INSTALL_IOS_SW = "\n      <p><b>Weka kwenye iPhone</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Safari</b><br>\n        2. Gusa kitufe cha <b>Shiriki</b> (mraba wenye mshale)<br>\n        3. Gusa <b>Ongeza kwenye Skrini ya Nyumbani</b><br>\n        4. Gusa <b>Ongeza</b>\n      </p>\n      <p class=\"muted\" style=\"margin-top:10px\">Umeufungua kupitia WhatsApp au Instagram? Gusa kitufe cha ⋯ au dira kisha chagua <b>Fungua kwenye Safari</b> kwanza.</p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
 const INSTALL_ANDROID_SW = "\n      <p><b>Weka kwenye Android</b></p>\n      <p style=\"margin-top:10px; line-height:1.6\">\n        1. Fungua ukurasa huu kwenye <b>Chrome</b><br>\n        2. Gusa menyu ya <b>⋮</b> (juu kulia)<br>\n        3. Gusa <b>Sakinisha app</b> au <b>Ongeza kwenye skrini ya mwanzo</b>\n      </p>\n      <button class=\"btn\" style=\"margin-top:14px\" onclick=\"closeModal()\">Nimeelewa</button>\n";
@@ -9498,6 +9532,8 @@ function startChatDot() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshChatDot(); });
 
   refreshChatDot();
+  syncPushSubscription();
+  openPendingRoom();
 
 }
 
@@ -9578,7 +9614,7 @@ function renderCommunity() {
 
   }
 
-  box.innerHTML = `<h3 class="room-head">${t("Your communities")}</h3>` + rooms.map((room, i) => {
+  box.innerHTML = pushBanner() + `<h3 class="room-head">${t("Your communities")}</h3>` + rooms.map((room, i) => {
 
     const n = roomCount(room);
     const open = roomIsOpen(room);
@@ -10476,10 +10512,292 @@ function renderMe() {
 
   document.getElementById("meAvatar").innerHTML = avatarHtml({ shopName: name || "?", avatar: profile && profile.avatar }, 92);
   soundToggle.checked = soundOn();
+  updatePushUi();
 
   updateHomeProfileStatus();
 
 }
+
+/* ---------- Push alerts ---------- */
+
+const VAPID_PUBLIC_KEY = "BCUkB5meulj_Zuj5Qa6QrcdLUX_mX1sPR5eEa4MLj6UZVDuIym6cjUW4u3U5ZEBZ8oBRkPLFYFWcWLIZxDvpNuI";
+
+let pushPendingRoom = null;
+let pushSynced = false;
+
+// opened from an alert while the app was closed: it comes with ?room=
+(function readRoomLink() {
+
+  try {
+
+    const url = new URL(location.href);
+    const room = url.searchParams.get("room");
+
+    if (!room) return;
+
+    pushPendingRoom = room;
+    url.searchParams.delete("room");
+    history.replaceState(null, "", url.pathname + url.search + url.hash);
+
+  } catch (e) {}
+
+})();
+
+// opened from an alert while the app was already running
+if ("serviceWorker" in navigator) {
+
+  navigator.serviceWorker.addEventListener("message", event => {
+    if (event.data && event.data.type === "open-room") openRoomById(event.data.room);
+  });
+
+}
+
+function isIOS() {
+
+  return /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+}
+
+function isStandalone() {
+
+  return navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+
+}
+
+function pushSupported() {
+
+  return "serviceWorker" in navigator && "PushManager" in window && "Notification" in window;
+
+}
+
+function pushOn() {
+
+  return localStorage.getItem("nyuzi_push") === "on";
+
+}
+
+function keyToBytes(base64url) {
+
+  const padded = base64url + "=".repeat((4 - base64url.length % 4) % 4);
+  const raw = atob(padded.replace(/-/g, "+").replace(/_/g, "/"));
+
+  return Uint8Array.from(raw, ch => ch.charCodeAt(0));
+
+}
+
+async function savePushSubscription(sub) {
+
+  const json = sub.toJSON();
+  const keys = json.keys || {};
+
+  const { error } = await sb.rpc("save_push_subscription", {
+    p_endpoint: json.endpoint, p_p256dh: keys.p256dh, p_auth: keys.auth, p_ua: navigator.userAgent.slice(0, 200),
+  });
+
+  return !error;
+
+}
+
+async function enablePush() {
+
+  // iPhone only allows alerts for apps added to the Home Screen
+  if (isIOS() && !isStandalone()) { openPushGuide(); return false; }
+
+  if (!pushSupported()) { showToast(t("This phone cannot show alerts.")); return false; }
+
+  let permission = Notification.permission;
+
+  if (permission === "default") permission = await Notification.requestPermission();
+
+  if (permission !== "granted") {
+    showToast(t("Alerts are blocked. Allow notifications for this app in your phone settings."));
+    return false;
+  }
+
+  try {
+
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(VAPID_PUBLIC_KEY) });
+
+    if (!(await savePushSubscription(sub))) { showToast(t("Could not turn on alerts. Check your connection and try again.")); return false; }
+
+    localStorage.setItem("nyuzi_push", "on");
+    showToast(t("Alerts are on."));
+
+    return true;
+
+  } catch (e) {
+
+    showToast(t("Could not turn on alerts. Check your connection and try again."));
+    return false;
+
+  }
+
+}
+
+async function disablePush() {
+
+  localStorage.setItem("nyuzi_push", "off");
+
+  try {
+
+    const reg = await navigator.serviceWorker.ready;
+    const sub = await reg.pushManager.getSubscription();
+
+    if (sub) {
+      const endpoint = sub.endpoint;
+      await sub.unsubscribe();
+      await sb.rpc("delete_push_subscription", { p_endpoint: endpoint });
+    }
+
+  } catch (e) {}
+
+  showToast(t("Alerts are off."));
+
+}
+
+async function togglePush(on) {
+
+  if (on) await enablePush(); else await disablePush();
+
+  updatePushUi();
+
+  if (document.querySelector("#community.active")) renderCommunity();
+
+}
+
+// after sign-in: make sure this phone's address is still saved (it can change)
+async function syncPushSubscription() {
+
+  if (pushSynced || !pushOn() || !pushSupported() || Notification.permission !== "granted" || !currentSession) return;
+
+  pushSynced = true;
+
+  try {
+
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyToBytes(VAPID_PUBLIC_KEY) });
+
+    await savePushSubscription(sub);
+
+  } catch (e) {}
+
+}
+
+function updatePushUi() {
+
+  const box = document.getElementById("pushToggle");
+  const hint = document.getElementById("pushHint");
+
+  if (!box || !hint) return;
+
+  const iosNeedsInstall = isIOS() && !isStandalone();
+  const supported = pushSupported();
+
+  let text = t("Alerts for private messages, replies and tags");
+
+  box.disabled = false;
+
+  if (iosNeedsInstall) text = t("On iPhone, add this app to your Home Screen first.");
+  else if (!supported) { text = t("This phone cannot show alerts."); box.disabled = true; }
+  else if (Notification.permission === "denied") text = t("Blocked in your phone settings. Allow notifications for this app there.");
+  else if (/android/i.test(navigator.userAgent)) text += ". " + t("For on-time alerts, set Chrome to 'No battery restrictions'.");
+
+  box.checked = !iosNeedsInstall && supported && pushOn() && Notification.permission === "granted";
+  hint.textContent = text;
+
+}
+
+function openPushGuide() {
+
+  openSheet(`<div class="sheet-actions">
+    <h3 style="margin:0">${t("Get alerts on iPhone")}</h3>
+    <ol class="guide-steps">
+      <li>${t("In Safari, tap the Share button.")}</li>
+      <li>${t("Choose Add to Home Screen.")}</li>
+      <li>${t("Open Nyuzi House from your Home Screen.")}</li>
+      <li>${t("Come back here and turn on Notifications.")}</li>
+    </ol>
+    <button class="btn" onclick="closeModal()">${t("OK, got it")}</button>
+  </div>`);
+
+}
+
+/* ----- the banner at the top of Community ----- */
+
+function pushBanner() {
+
+  if (!currentSession || !database.publicProfile || pushOn()) return "";
+
+  const later = Number(localStorage.getItem("nyuzi_push_later") || 0);
+
+  if (Date.now() - later < 7 * 86400000) return "";
+
+  const iosNeedsInstall = isIOS() && !isStandalone();
+
+  if (!iosNeedsInstall && (!pushSupported() || Notification.permission === "denied")) return "";
+
+  const icon = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.500 7.500 2.500 7.500h-17S6 15 6 9z"/><path d="M10 20a2.200 2.200 0 0 0 4 0"/></svg>';
+
+  return `
+    <div class="push-banner">
+      <span class="pb-ic">${icon}</span>
+      <div class="pb-text"><b>${iosNeedsInstall ? t("Get alerts on iPhone") : t("Don't miss a message")}</b><small>${iosNeedsInstall ? t("Add this app to your Home Screen to get alerts.") : t("Get an alert for private messages, replies and tags.")}</small></div>
+      <button class="btn" onclick="${iosNeedsInstall ? "openPushGuide()" : "togglePush(true)"}">${iosNeedsInstall ? t("How") : t("Turn on")}</button>
+      <button class="pb-x" onclick="dismissPushBanner()" aria-label="${t("Later")}">✕</button>
+    </div>`;
+
+}
+
+function dismissPushBanner() {
+
+  localStorage.setItem("nyuzi_push_later", String(Date.now()));
+  renderCommunity();
+
+}
+
+/* ----- opening a conversation from an alert ----- */
+
+async function openRoomById(roomId) {
+
+  if (!roomId) return;
+
+  if (!currentSession || !database.publicProfile) { pushPendingRoom = roomId; return; }
+
+  if (roomId.startsWith("dm:")) {
+
+    const peer = roomId.split(":").slice(1).find(x => x !== myId());
+
+    if (peer) openChat(dmRoom(peer));
+
+    return;
+
+  }
+
+  if (!communityLoaded) await loadCommunityCounts();
+
+  const room = allRooms().find(r => r.id === roomId);
+
+  if (room && roomIsOpen(room)) openChat(room);
+
+}
+
+function openPendingRoom() {
+
+  if (!pushPendingRoom) return;
+
+  const room = pushPendingRoom;
+
+  pushPendingRoom = null;
+
+  openRoomById(room);
+
+}
+
 
 function openBusiness() {
 

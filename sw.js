@@ -1,6 +1,6 @@
 // TailorPro service worker: lets the app open with no internet.
 // Bump CACHE_VERSION whenever you publish a new version of the app.
-const CACHE_VERSION = "nyuzihouse-v28";
+const CACHE_VERSION = "nyuzihouse-v29";
 
 const CORE_FILES = [
   "./",
@@ -79,4 +79,56 @@ self.addEventListener("fetch", event => {
       })
     );
   }
+});
+
+/* ---------- Push alerts ---------- */
+
+// A push arrived: show it. (Phones expect every push to show something; if the app is open and in view, it is shown quietly.)
+self.addEventListener("push", event => {
+
+  let data = {};
+
+  try { data = event.data ? event.data.json() : {}; } catch (e) { data = { title: "Nyuzi House", body: event.data ? event.data.text() : "" }; }
+
+  event.waitUntil((async () => {
+
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const inView = windows.some(w => w.visibilityState === "visible" && w.focused);
+
+    await self.registration.showNotification(data.title || "Nyuzi House", {
+      body: data.body || "",
+      icon: "./icon-192.png",
+      badge: "./icon-192.png",
+      tag: data.tag || undefined,
+      renotify: !!data.tag && !inView,
+      silent: inView,
+      data: { room: data.room || null },
+    });
+
+  })());
+
+});
+
+// Tapping it opens the app on that conversation
+self.addEventListener("notificationclick", event => {
+
+  event.notification.close();
+
+  const room = event.notification.data && event.notification.data.room;
+
+  event.waitUntil((async () => {
+
+    const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+
+    if (windows.length) {
+      const w = windows.find(x => x.visibilityState === "visible") || windows[0];
+      await w.focus();
+      if (room) w.postMessage({ type: "open-room", room });
+      return;
+    }
+
+    await self.clients.openWindow(room ? "./?room=" + encodeURIComponent(room) : "./");
+
+  })());
+
 });
