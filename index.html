@@ -2223,11 +2223,11 @@ h3 { letter-spacing: -0.02em; }
 /* cards */
 .post-card { filter: drop-shadow(0 7px 9px rgba(76,30,224,.26)) drop-shadow(0 1px 1px rgba(76,30,224,.16)); }
 .post-media { background: #e6defb; }
-.post-media::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to top, rgba(3,1,14,.96) 0%, rgba(8,4,34,.72) 28%, rgba(14,8,52,.28) 52%, rgba(14,8,52,0) 70%); }
+/* (the fade now belongs to the caption itself, so it is only as tall as the words) */
 .loc-pill { z-index: 2; height: 22px; padding: 0 10px 0 8px; gap: 4px; font-size: 10px; font-weight: 600; color: #fff; background: rgba(22,18,28,.58); }
 .loc-pill svg { flex-shrink: 0; }
 .bm-btn { z-index: 2; border-radius: 11px; background: rgba(22,18,28,.58); }
-.post-cap { z-index: 2; background: none; padding: 0 calc(15px + var(--brx, 0px)) calc(14px + max(var(--bly, 0px), var(--bry, 0px))) calc(16px + var(--blx, 0px)); }
+.post-cap { z-index: 2; background: linear-gradient(to top, rgba(3,1,14,.9) 0%, rgba(8,4,34,.6) 56%, rgba(8,4,34,0) 100%); padding: 32px calc(15px + var(--brx, 0px)) calc(13px + max(var(--bly, 0px), var(--bry, 0px))) calc(16px + var(--blx, 0px)); }
 .post-cap p { font-family: "Playfair Display", "Didot", "Bodoni 72", Georgia, "Times New Roman", serif; font-weight: 700; font-size: 17px; line-height: 1.12; letter-spacing: -0.005em; -webkit-line-clamp: 3; text-shadow: 0 1px 8px rgba(0,0,0,.4); }
 .post-cap small { display: block; margin-top: 6px; font-size: 10px; letter-spacing: 0; color: rgba(222,216,255,.8); }
 .post-media .play-badge { z-index: 2; }
@@ -6219,7 +6219,7 @@ function deleteOrder() {
 
 const ROLE_KEY = "nyuzi_role";
 const SAVED_KEY = "nyuzi_saved";
-const POST_MAX = 20;
+const POST_MAX = Infinity;   // no limit on posts
 const VIDEO_MAX_SECONDS = 30;
 const VIDEO_MAX_BYTES = 25 * 1024 * 1024;
 const TZ_REGIONS = [
@@ -8771,32 +8771,21 @@ function seededRandom(id) {
 
 }
 
+// Every card leans the same way: top and bottom edges rise to the right, the sides lean to the right,
+// so neighbouring edges stay parallel and the gaps between cards stay even.
+const FEED_SLANT = { y: 9, x: 5 };
+
 function shapeOf(id, w, h) {
 
-  const rnd = seededRandom(id);
-  const sign = () => (rnd() < 0.5 ? -1 : 1);
-  const span = (lo, hi) => lo + rnd() * (hi - lo);
+  const s = FEED_SLANT;
 
-  const top = sign() * span(7, 16);      // how much each edge slopes
-  const bottom = sign() * span(7, 16);
-  const left = sign() * span(3, 8);
-  const right = sign() * span(3, 8);
-
-  const inset = {
-    tly: top < 0 ? -top : 0, try_: top > 0 ? top : 0,
-    bly: bottom < 0 ? -bottom : 0, bry: bottom > 0 ? bottom : 0,
-    tlx: left < 0 ? -left : 0, blx: left > 0 ? left : 0,
-    trx: right < 0 ? -right : 0, brx: right > 0 ? right : 0,
-  };
+  const inset = { tly: s.y, try_: 0, bly: 0, bry: s.y, tlx: s.x, blx: 0, trx: 0, brx: s.x };
 
   const pts = [[inset.tlx, inset.tly], [w - inset.trx, inset.try_], [w - inset.brx, h - inset.bry], [inset.blx, h - inset.bly]];
-  const bows = [0, 1, 2, 3].map(() => sign() * span(3, 7));      // every edge also bows a little
-  const r = 28;
+  const r = 26;
   const n = q => [(q[0] / w).toFixed(4), (q[1] / h).toFixed(4)].join(" ");
 
-  // where each rounded corner starts and ends
-  const A = [];
-  const B = [];
+  let d = "";
 
   pts.forEach((p1, i) => {
 
@@ -8807,27 +8796,14 @@ function shapeOf(id, w, h) {
     const l1 = Math.hypot(v1[0], v1[1]);
     const l2 = Math.hypot(v2[0], v2[1]);
     const k = Math.min(r, l1 / 2, l2 / 2);
+    const a = [p1[0] + v1[0] / l1 * k, p1[1] + v1[1] / l1 * k];
+    const b = [p1[0] + v2[0] / l2 * k, p1[1] + v2[1] / l2 * k];
 
-    A.push([p1[0] + v1[0] / l1 * k, p1[1] + v1[1] / l1 * k]);
-    B.push([p1[0] + v2[0] / l2 * k, p1[1] + v2[1] / l2 * k]);
+    d += (i === 0 ? "M" : "L") + n(a) + " Q" + n(p1) + " " + n(b) + " ";
 
   });
 
-  // an edge runs from the end of one corner to the start of the next, bowed a little
-  const edge = (from, to, bow) => {
-    const dx = to[0] - from[0];
-    const dy = to[1] - from[1];
-    const len = Math.hypot(dx, dy) || 1;
-    return " Q" + n([(from[0] + to[0]) / 2 + dy / len * bow, (from[1] + to[1]) / 2 - dx / len * bow]) + " " + n(to);
-  };
-
-  let d = "M" + n(A[0]) + " Q" + n(pts[0]) + " " + n(B[0]);
-
-  for (let i = 1; i < 4; i++) d += edge(B[i - 1], A[i], bows[i]) + " Q" + n(pts[i]) + " " + n(B[i]);
-
-  d += edge(B[3], A[0], bows[0]) + " Z";
-
-  return { inset, path: d };
+  return { inset, path: d + "Z" };
 
 }
 
